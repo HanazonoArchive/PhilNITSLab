@@ -1,0 +1,91 @@
+{
+  "id": "FE-2020-Spring",
+  "examType": "FE",
+  "year": 2020,
+  "season": "Spring",
+  "totalQuestions": 5,
+  "timeLimit": 10,
+  "topics": ["Algorithms", "Database", "Networks", "Security", "Operating Systems"],
+  "questions": [
+    {
+      "id": 1,
+      "number": 1,
+      "topic": "Algorithms",
+      "difficulty": "Easy",
+      "question": "<p>What is the output of the following pseudocode function when called with <code>test(5)</code>?</p><pre><code>function test(n)\n    if n &lt;= 1 then return 1\n    return n * test(n - 1)</code></pre>",
+      "options": [
+        { "id": "A", "text": "15" },
+        { "id": "B", "text": "24" },
+        { "id": "C", "text": "120" },
+        { "id": "D", "text": "720" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "This function is a recursive implementation of the factorial operation (n!). For n = 5, the result is 5 * 4 * 3 * 2 * 1 = 120.",
+      "conceptTags": ["Recursion", "Factorial", "Pseudocode"]
+    },
+    {
+      "id": 2,
+      "number": 2,
+      "topic": "Database",
+      "difficulty": "Medium",
+      "question": "<p>Which of the following database normal forms (NF) is characterized by the elimination of transitive dependencies between non-key attributes?</p>",
+      "options": [
+        { "id": "A", "text": "First Normal Form (1NF)" },
+        { "id": "B", "text": "Second Normal Form (2NF)" },
+        { "id": "C", "text": "Third Normal Form (3NF)" },
+        { "id": "D", "text": "Boyce-Codd Normal Form (BCNF)" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Third Normal Form (3NF) requires a relation to be in 2NF, and all non-key columns must be mutually independent (i.e., no transitive dependencies).",
+      "conceptTags": ["Database normalization", "3NF", "Transitive Dependency"]
+    },
+    {
+      "id": 3,
+      "number": 3,
+      "topic": "Networks",
+      "difficulty": "Medium",
+      "question": "<p>Which of the following IPv4 address classes represents multicast addresses?</p>",
+      "options": [
+        { "id": "A", "text": "Class B" },
+        { "id": "B", "text": "Class C" },
+        { "id": "C", "text": "Class D" },
+        { "id": "D", "text": "Class E" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "IPv4 address Class D is reserved for multicast addressing and covers the IP address range from 224.0.0.0 to 239.255.255.255.",
+      "conceptTags": ["IP Addressing", "Class D", "Multicast"]
+    },
+    {
+      "id": 4,
+      "number": 4,
+      "topic": "Security",
+      "difficulty": "Hard",
+      "question": "<p>In public key cryptography (asymmetric), which key should be used to encrypt a message to ensure <strong>confidentiality</strong> so that only the intended recipient can read it?</p>",
+      "options": [
+        { "id": "A", "text": "The sender's private key" },
+        { "id": "B", "text": "The sender's public key" },
+        { "id": "C", "text": "The recipient's private key" },
+        { "id": "D", "text": "The recipient's public key" }
+      ],
+      "correctAnswer": "D",
+      "explanation": "To ensure confidentiality, the sender encrypts the message using the recipient's public key. The recipient then decrypts it using their matching private key, which only they possess.",
+      "conceptTags": ["Cryptography", "Asymmetric Encryption", "Public Key"]
+    },
+    {
+      "id": 5,
+      "number": 5,
+      "topic": "Operating Systems",
+      "difficulty": "Medium",
+      "question": "<p>Which scheduling algorithm allocates the CPU to the process that has the smallest remaining execution time, preempting the currently running process if a newer process arrives with a shorter time?</p>",
+      "options": [
+        { "id": "A", "text": "First-Come, First-Served (FCFS)" },
+        { "id": "B", "text": "Shortest Job First (SJF)" },
+        { "id": "C", "text": "Shortest Remaining Time First (SRTF)" },
+        { "id": "D", "text": "Round Robin (RR)" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Shortest Remaining Time First (SRTF) is the preemptive version of Shortest Job First (SJF). It selects the process with the shortest remaining processing time to run next.",
+      "conceptTags": ["CPU Scheduling", "Preemptive Scheduling", "OS Management"]
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+<template>
+  <div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-[var(--text-primary)]">Practice Exams</h1>
+        <p class="text-[var(--text-secondary)] text-sm">Select a mock exam paper to test your knowledge under real exam conditions.</p>
+      </div>
+      
+      <!-- Filter Toggle -->
+      <div class="flex bg-[var(--surface-raised)] p-1 rounded-lg border border-[var(--border)] gap-0.5">
+        <button 
+          @click="activeFilter = 'ALL'"
+          class="px-6 py-1.5 min-w-[100px] rounded-md text-xs font-medium transition cursor-pointer text-center"
+          :class="activeFilter === 'ALL' ? 'bg-[var(--accent)] text-[var(--surface-base)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+        >
+          All Exams
+        </button>
+        <button 
+          @click="activeFilter = 'FE'"
+          class="px-6 py-1.5 min-w-[100px] rounded-md text-xs font-medium transition cursor-pointer text-center"
+          :class="activeFilter === 'FE' ? 'bg-[var(--accent)] text-[var(--surface-base)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+        >
+          FE Only
+        </button>
+        <button 
+          @click="activeFilter = 'IP'"
+          class="px-6 py-1.5 min-w-[100px] rounded-md text-xs font-medium transition cursor-pointer text-center"
+          :class="activeFilter === 'IP' ? 'bg-[var(--accent)] text-[var(--surface-base)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+        >
+          IP Only
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Mode Bar -->
+    <div class="border-b border-[var(--border)] flex gap-6 text-sm font-semibold">
+      <button 
+        @click="activeMode = 'online'"
+        class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
+        :class="activeMode === 'online' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+      >
+        <UIcon name="i-heroicons-computer-desktop" class="w-4 h-4" />
+        <span>Interactive Online Mode</span>
+      </button>
+      <button 
+        @click="activeMode = 'omr'"
+        class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
+        :class="activeMode === 'omr' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+      >
+        <UIcon name="i-heroicons-document-text" class="w-4 h-4" />
+        <span>OMR Paper Practice</span>
+      </button>
+    </div>
+
+    <!-- OMR Mode Helper Banner -->
+    <div v-if="activeMode === 'omr'" class="bg-[var(--surface-raised)] p-4 rounded-xl border border-[var(--border)] text-xs text-[var(--text-secondary)] leading-relaxed space-y-1 stagger-enter">
+      <p class="font-bold text-[var(--text-primary)] uppercase tracking-wide flex items-center gap-1.5">
+        <UIcon name="i-heroicons-printer" class="w-4 h-4 text-[var(--accent)]" />
+        <span>How to Practice in Paper Mock Mode:</span>
+      </p>
+      <ol class="list-decimal list-inside pl-1 space-y-0.5">
+        <li>Download and print the A4 bubble sheet from the OMR printable page.</li>
+        <li>Start a mock exam below. A timer will run on screen, and all questions will be displayed in a single scrollable list.</li>
+        <li>Read the questions on the screen and shade your answers directly on the printed paper sheet.</li>
+        <li>Click <strong>"Finished"</strong> on the screen to submit the session.</li>
+        <li>Go to the <strong>Upload Answer Sheet</strong> page, select this completed paper mock session from the dropdown list, upload a picture of your paper, and get graded instantly!</li>
+      </ol>
+    </div>
+
+    <!-- Main Grid -->
+    <div v-if="loading" class="py-12">
+      <LoadingSpinner message="Scanning mock exam database..." />
+    </div>
+    
+    <div v-else-if="filteredExams.length === 0" class="py-14 text-center bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] max-w-lg mx-auto">
+      <p class="text-2xl mb-2">📭</p>
+      <h3 class="text-[var(--text-secondary)] font-semibold">No exams found</h3>
+      <p class="text-xs text-[var(--text-tertiary)] mt-1">Please try modifying your search filter.</p>
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5 stagger-enter">
+      <div 
+        v-for="exam in filteredExams" 
+        :key="exam.id" 
+        class="bg-[var(--surface-raised)] rounded-xl p-5 border border-[var(--border)] flex flex-col justify-between group transition-colors hover:border-[var(--text-tertiary)]/30"
+      >
+        <div class="space-y-3.5">
+          <!-- Metadata Tag -->
+          <div class="flex justify-between items-start">
+            <span 
+              class="px-2.5 py-1 rounded-md font-semibold text-xs tracking-wider uppercase border"
+              :class="[
+                exam.examType === 'FE' 
+                  ? 'bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent-border)]' 
+                  : 'bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent-border)]'
+              ]"
+            >
+              {{ exam.examType }} EXAM
+            </span>
+            
+            <!-- Completion Status Badge -->
+            <span 
+              v-if="getCompletionStatus(exam.id!)"
+              class="px-2.5 py-1 rounded-md text-xs font-semibold font-mono border"
+              :class="getCompletionStatus(exam.id!)!.result.score >= 60 ? 'bg-[var(--success-muted)] text-[var(--success)] border-[var(--success-border)]' : 'bg-[var(--error-muted)] text-[var(--error)] border-[var(--error-border)]'"
+            >
+              Score: {{ Math.round(getCompletionStatus(exam.id!)!.result.score) }}%
+            </span>
+          </div>
+
+          <!-- Exam Title -->
+          <div>
+            <h3 class="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors duration-200">
+              {{ exam.year }} · {{ exam.season }} Session
+            </h3>
+            <p class="text-xs text-[var(--text-tertiary)] mt-0.5 font-mono">ID: {{ exam.id }}</p>
+          </div>
+
+          <!-- Specifications -->
+          <div class="grid grid-cols-2 gap-3 bg-[var(--surface-sunken)] p-3 rounded-lg border border-[var(--border-subtle)]">
+            <div>
+              <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider">Questions</p>
+              <p class="text-sm font-medium text-[var(--text-primary)] font-mono">{{ exam.totalQuestions }} questions</p>
+            </div>
+            <div>
+              <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider">Duration</p>
+              <p class="text-sm font-medium text-[var(--text-primary)] font-mono">{{ exam.timeLimit }} mins</p>
+            </div>
+          </div>
+
+          <!-- Coverage Topics -->
+          <div class="flex flex-wrap gap-1.5">
+            <span 
+              v-for="topic in exam.topics?.slice(0, 4)" 
+              :key="topic" 
+              class="text-xs px-2 py-0.5 bg-[var(--surface-overlay)] text-[var(--text-tertiary)] rounded font-medium"
+            >
+              {{ topic }}
+            </span>
+            <span v-if="exam.topics && exam.topics.length > 4" class="text-xs px-2 py-0.5 text-[var(--text-tertiary)]">
+              +{{ exam.topics.length - 4 }} more
+            </span>
+          </div>
+        </div>
+
+        <!-- Button Actions -->
+        <div class="mt-5 pt-4 border-t border-[var(--border-subtle)] flex gap-3">
+          <NuxtLink :to="activeMode === 'omr' ? `/dashboard/exams/${exam.id}?mode=omr` : `/dashboard/exams/${exam.id}`" class="flex-1">
+            <UButton 
+              block 
+              class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--surface-base)] font-semibold py-2 rounded-lg transition cursor-pointer"
+            >
+              {{ activeMode === 'omr' ? 'Start Paper Exam' : (getCompletionStatus(exam.id!) ? 'Retake Exam' : 'Start Exam') }}
+            </UButton>
+          </NuxtLink>
+
+          <NuxtLink v-if="activeMode === 'online' && getCompletionStatus(exam.id!)" :to="`/dashboard/results/${getCompletionStatus(exam.id!)!.id}`">
+            <UButton 
+              variant="outline"
+              class="border-[var(--border)] hover:bg-[var(--surface-overlay)] text-[var(--text-secondary)] font-medium px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+              title="Review Attempt Details"
+            >
+              <UIcon name="i-heroicons-magnifying-glass" class="w-3.5 h-3.5" />
+              <span>Review</span>
+            </UButton>
+          </NuxtLink>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import { examDataUtils } from '~/utils/exam-data'
+import { useAnalyticsStore } from '~/stores/analytics'
+import type { Exam } from '~/types/exam'
+
+definePageMeta({
+  layout: 'dashboard'
+})
+
+useHead({
+  title: 'Practice Exams - PhilNITS Lab'
+})
+
+const loading = ref(true)
+const exams = ref<Partial<Exam>[]>([])
+const activeFilter = ref<'ALL' | 'FE' | 'IP'>('ALL')
+const activeMode = ref<'online' | 'omr'>('online')
+
+const analyticsStore = useAnalyticsStore()
+
+onMounted(async () => {
+  try {
+    exams.value = await examDataUtils.getAvailableExams()
+    await analyticsStore.fetchSubmissions()
+  } catch (err) {
+    console.error('Failed to load exams index:', err)
+  } finally {
+    loading.value = false
+  }
+})
+
+const filteredExams = computed(() => {
+  if (activeFilter.value === 'ALL') return exams.value
+  return exams.value.filter(e => e.examType === activeFilter.value)
+})
+
+const getCompletionStatus = (examId: string) => {
+  const matching = analyticsStore.submissions.filter(s => s.examId === examId)
+  if (matching.length === 0) return null
+  return matching.sort((a, b) => b.result.score - a.result.score)[0]
+}
+</script>

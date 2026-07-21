@@ -1,0 +1,24 @@
+{
+  "FE": {
+    "Algorithms": { "weight": 15, "difficulty": "Medium" },
+    "Database": { "weight": 12, "difficulty": "Medium" },
+    "Networks": { "weight": 12, "difficulty": "Medium" },
+    "Security": { "weight": 10, "difficulty": "Medium" },
+    "Operating Systems": { "weight": 10, "difficulty": "Medium" },
+    "Software Engineering": { "weight": 10, "difficulty": "Easy" },
+    "Hardware": { "weight": 8, "difficulty": "Easy" },
+    "Math": { "weight": 8, "difficulty": "Easy" }
+  },
+  "IP": {
+    "Algorithms": { "weight": 12, "difficulty": "Hard" },
+    "Database": { "weight": 15, "difficulty": "Hard" },
+    "Networks": { "weight": 10, "difficulty": "Hard" },
+    "Security": { "weight": 10, "difficulty": "Hard" },
+    "Operating Systems": { "weight": 10, "difficulty": "Hard" },
+    "Software Engineering": { "weight": 13, "difficulty": "Medium" },
+    "Hardware": { "weight": 5, "difficulty": "Medium" },
+    "Math": { "weight": 5, "difficulty": "Medium" },
+    "AI": { "weight": 10, "difficulty": "Hard" },
+    "Project Management": { "weight": 10, "difficulty": "Medium" }
+  }
+}

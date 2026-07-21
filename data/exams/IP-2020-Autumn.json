@@ -1,0 +1,91 @@
+{
+  "id": "IP-2020-Autumn",
+  "examType": "IP",
+  "year": 2020,
+  "season": "Autumn",
+  "totalQuestions": 5,
+  "timeLimit": 10,
+  "topics": ["Algorithms", "Database", "Security", "AI", "Project Management"],
+  "questions": [
+    {
+      "id": 1,
+      "number": 1,
+      "topic": "Algorithms",
+      "difficulty": "Hard",
+      "question": "<p>What is the worst-case time complexity of the standard QuickSort sorting algorithm when using the first element as the pivot on an already sorted list?</p>",
+      "options": [
+        { "id": "A", "text": "O(log n)" },
+        { "id": "B", "text": "O(n)" },
+        { "id": "C", "text": "O(n log n)" },
+        { "id": "D", "text": "O(n²)" }
+      ],
+      "correctAnswer": "D",
+      "explanation": "If the pivot choice consistently partitions the list into a single element and the rest (as happens with a sorted list when selecting the first element), the recursion tree becomes skewed and depth becomes n, leading to a worst-case time complexity of O(n²).",
+      "conceptTags": ["Sorting Algorithms", "QuickSort", "Worst Case Complexity"]
+    },
+    {
+      "id": 2,
+      "number": 2,
+      "topic": "Database",
+      "difficulty": "Medium",
+      "question": "<p>Which of the following database indexes is highly optimized for range queries and equality checks, and forms the default index structure for most relational databases?</p>",
+      "options": [
+        { "id": "A", "text": "Hash Index" },
+        { "id": "B", "text": "B-Tree Index" },
+        { "id": "C", "text": "Bitmap Index" },
+        { "id": "D", "text": "LSM-Tree Index" }
+      ],
+      "correctAnswer": "B",
+      "explanation": "B-Trees (and B+ Trees) maintain sorted keys in a balanced tree structure, enabling efficient logarithmic searches, range queries, and sequential updates, making them the standard database index.",
+      "conceptTags": ["Database Indexes", "B-Tree", "Optimization"]
+    },
+    {
+      "id": 3,
+      "number": 3,
+      "topic": "Security",
+      "difficulty": "Hard",
+      "question": "<p>Which cryptographic standard is a symmetric block cipher selected by NIST in 2001 to replace DES, using key sizes of 128, 192, or 256 bits?</p>",
+      "options": [
+        { "id": "A", "text": "RSA" },
+        { "id": "B", "text": "Blowfish" },
+        { "id": "C", "text": "AES" },
+        { "id": "D", "text": "Triple DES" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Advanced Encryption Standard (AES) was established by NIST in 2001 as a symmetric block cipher after a multi-year competition, succeeding the Data Encryption Standard (DES).",
+      "conceptTags": ["Symmetric Cryptography", "AES", "Security Standards"]
+    },
+    {
+      "id": 4,
+      "number": 4,
+      "topic": "AI",
+      "difficulty": "Hard",
+      "question": "<p>In an Artificial Neural Network, which mathematical function is applied to the weighted sum of inputs at a neuron to determine its output activation, adding non-linearity to the network?</p>",
+      "options": [
+        { "id": "A", "text": "Loss Function" },
+        { "id": "B", "text": "Activation Function" },
+        { "id": "C", "text": "Gradient Descent" },
+        { "id": "D", "text": "Regularization Function" }
+      ],
+      "correctAnswer": "B",
+      "explanation": "Activation functions (like ReLU, Sigmoid, or Tanh) determine whether a neuron should be activated, introducing non-linear properties to the network that allow it to learn complex mappings.",
+      "conceptTags": ["Neural Networks", "Activation Function", "Deep Learning"]
+    },
+    {
+      "id": 5,
+      "number": 5,
+      "topic": "Project Management",
+      "difficulty": "Easy",
+      "question": "<p>Which of the following describes the phase in Agile project development where developers plan the work for the upcoming cycle (usually 1-4 weeks)?</p>",
+      "options": [
+        { "id": "A", "text": "Sprint Review" },
+        { "id": "B", "text": "Sprint Retrospective" },
+        { "id": "C", "text": "Sprint Planning" },
+        { "id": "D", "text": "Daily Standup" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Sprint Planning is a ceremony in Scrum/Agile where the team defines the sprint goal and decides which backlog items to commit to for the upcoming sprint iteration.",
+      "conceptTags": ["Agile Scrum", "Sprint Planning", "Software Cycles"]
+    }
+  ]
+}

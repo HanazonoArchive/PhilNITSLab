@@ -1,0 +1,91 @@
+{
+  "id": "FE-2020-Autumn",
+  "examType": "FE",
+  "year": 2020,
+  "season": "Autumn",
+  "totalQuestions": 5,
+  "timeLimit": 10,
+  "topics": ["Algorithms", "Database", "Networks", "Security", "Operating Systems"],
+  "questions": [
+    {
+      "id": 1,
+      "number": 1,
+      "topic": "Algorithms",
+      "difficulty": "Medium",
+      "question": "<p>What is the average time complexity of searching for an element in a balanced Binary Search Tree (BST) containing <em>n</em> elements?</p>",
+      "options": [
+        { "id": "A", "text": "O(1)" },
+        { "id": "B", "text": "O(log n)" },
+        { "id": "C", "text": "O(n)" },
+        { "id": "D", "text": "O(n log n)" }
+      ],
+      "correctAnswer": "B",
+      "explanation": "Searching in a balanced binary search tree reduces the search space by half at each step, resulting in a logarithmic average and worst-case time complexity of O(log n).",
+      "conceptTags": ["Data Structures", "Binary Search Tree", "Time Complexity"]
+    },
+    {
+      "id": 2,
+      "number": 2,
+      "topic": "Database",
+      "difficulty": "Easy",
+      "question": "<p>Which SQL command is used to add new rows of data into a database table?</p>",
+      "options": [
+        { "id": "A", "text": "ADD ROW" },
+        { "id": "B", "text": "INSERT INTO" },
+        { "id": "C", "text": "UPDATE" },
+        { "id": "D", "text": "CREATE" }
+      ],
+      "correctAnswer": "B",
+      "explanation": "The INSERT INTO command in SQL is used to insert new records into a table.",
+      "conceptTags": ["SQL Queries", "DML", "Database Basics"]
+    },
+    {
+      "id": 3,
+      "number": 3,
+      "topic": "Networks",
+      "difficulty": "Easy",
+      "question": "<p>Which layer of the OSI reference model is responsible for routing packets across multiple networks, using IP addresses?</p>",
+      "options": [
+        { "id": "A", "text": "Data Link Layer" },
+        { "id": "B", "text": "Network Layer" },
+        { "id": "C", "text": "Transport Layer" },
+        { "id": "D", "text": "Physical Layer" }
+      ],
+      "correctAnswer": "B",
+      "explanation": "The Network Layer (Layer 3 of the OSI model) is responsible for packet forwarding, routing, and logical addressing (IP addresses).",
+      "conceptTags": ["OSI Model", "Network Layer", "Routing"]
+    },
+    {
+      "id": 4,
+      "number": 4,
+      "topic": "Security",
+      "difficulty": "Medium",
+      "question": "<p>Which of the following cyberattacks involves intercepting and potentially altering communications between two parties without their knowledge?</p>",
+      "options": [
+        { "id": "A", "text": "Phishing" },
+        { "id": "B", "text": "Distributed Denial of Service (DDoS)" },
+        { "id": "C", "text": "Man-in-the-Middle (MITM)" },
+        { "id": "D", "text": "SQL Injection" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "A Man-in-the-Middle (MITM) attack occurs when an attacker positions themselves between two communicating nodes to intercept, monitor, or modify traffic.",
+      "conceptTags": ["Cyber Security", "MITM Attack", "Network Security"]
+    },
+    {
+      "id": 5,
+      "number": 5,
+      "topic": "Operating Systems",
+      "difficulty": "Hard",
+      "question": "<p>Which of the following is NOT one of Coffman's four necessary conditions for system deadlock to occur?</p>",
+      "options": [
+        { "id": "A", "text": "Mutual Exclusion" },
+        { "id": "B", "text": "Hold and Wait" },
+        { "id": "C", "text": "Preemption" },
+        { "id": "D", "text": "Circular Wait" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "The four Coffman conditions are: Mutual exclusion, Hold and wait, No preemption (processes cannot be forced to release resources), and Circular wait. Preemption is a solution/prevention strategy, not a condition for deadlock.",
+      "conceptTags": ["Deadlock", "Operating Systems", "Coffman Conditions"]
+    }
+  ]
+}
