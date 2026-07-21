@@ -20,7 +20,7 @@
     <!-- Certification Types Grid -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] space-y-3 shadow-xs">
-        <span class="px-2.5 py-1 bg-[var(--accent-muted)] text-[var(--accent)] border border-[var(--accent-border)] rounded-md text-xs font-bold uppercase tracking-wider">FE Level</span>
+        <span class="px-2.5 py-1 bg-[var(--accent-muted)] text-[var(--accent)] border border-[var(--accent-border)] rounded-md text-xs font-bold uppercase tracking-wider">FE Exam</span>
         <h3 class="pt-2 text-sm font-bold text-[var(--text-primary)]">Fundamentals Examination (FE)</h3>
         <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
           Evaluates fundamental IT competencies. Covers computer science principles, networks, databases, security, hardware, algorithms, and software engineering.
@@ -32,7 +32,7 @@
       </div>
       
       <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] space-y-3 shadow-xs">
-        <span class="px-2.5 py-1 bg-[var(--accent-muted)] text-[var(--accent)] border border-[var(--accent-border)] rounded-md text-xs font-bold uppercase tracking-wider">IP Level</span>
+        <span class="px-2.5 py-1 bg-[var(--accent-muted)] text-[var(--accent)] border border-[var(--accent-border)] rounded-md text-xs font-bold uppercase tracking-wider">IP Exam</span>
         <h3 class="pt-2 text-sm font-bold text-[var(--text-primary)]">Information Processing (IP) Exam</h3>
         <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
           Geared towards IT professionals and planners. Tests IT management, business strategies, information security, project execution, and systems analysis.

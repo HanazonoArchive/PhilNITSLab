@@ -28,9 +28,9 @@
                   v-for="s in pendingAttempts" 
                   :key="s.id" 
                   :value="s.examId"
-                  class="bg-[var(--surface-raised)] text-[var(--text-primary)] font-bold animate-pulse"
+                  class="bg-[var(--surface-raised)] text-[var(--text-primary)] font-bold"
                 >
-                  Active Attempt: {{ s.examType }} Exam ({{ s.season }} {{ s.year }})
+                  Active Attempt: {{ getExamLabel(s.examId) }}
                 </option>
               </optgroup>
 
@@ -253,10 +253,14 @@ onMounted(async () => {
 })
 
 const selectedExamLabel = computed(() => {
-  const ex = availableExams.value.find(e => e.id === selectedExamId.value)
-  if (!ex) return selectedExamId.value
-  return ex.title || `${ex.examType} ${ex.year} ${ex.season}`
+  return getExamLabel(selectedExamId.value)
 })
+
+const getExamLabel = (examId: string) => {
+  const ex = availableExams.value.find(e => e.id === examId)
+  if (!ex) return examId
+  return ex.title || `${ex.examType} ${ex.season} ${ex.year}`
+}
 
 const handleFileSelect = (file: File) => {
   selectedFile.value = file

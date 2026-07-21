@@ -36,7 +36,7 @@
         <!-- View Mode Toggle -->
         <div class="flex bg-[var(--surface-raised)] p-1 rounded-lg border border-[var(--border)] gap-0.5">
           <button 
-            @click="viewMode = 'card'"
+            @click="changeViewMode('card')"
             class="p-1.5 rounded-md transition cursor-pointer flex items-center justify-center"
             :class="viewMode === 'card' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
             title="Grid Card View"
@@ -44,7 +44,7 @@
             <UIcon name="i-heroicons-squares-2x2" class="w-4 h-4" />
           </button>
           <button 
-            @click="viewMode = 'table'"
+            @click="changeViewMode('table')"
             class="p-1.5 rounded-md transition cursor-pointer flex items-center justify-center"
             :class="viewMode === 'table' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
             title="List Table View"
@@ -58,7 +58,7 @@
     <!-- Tab Mode Bar -->
     <div class="border-b border-[var(--border)] flex gap-6 text-sm font-semibold">
       <button 
-        @click="activeMode = 'online'"
+        @click="changeActiveMode('online')"
         class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
         :class="activeMode === 'online' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
       >
@@ -66,7 +66,7 @@
         <span>Interactive Online Mode</span>
       </button>
       <button 
-        @click="activeMode = 'omr'"
+        @click="changeActiveMode('omr')"
         class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
         :class="activeMode === 'omr' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
       >
@@ -119,9 +119,16 @@
               {{ exam.examType }} EXAM
             </span>
             
-            <!-- Completion Status Badge -->
+            <!-- Completion Status / Pending OMR Badge -->
             <span 
-              v-if="getCompletionStatus(exam.id!)"
+              v-if="activeMode === 'omr' && getPendingStatus(exam.id!)"
+              class="px-2.5 py-1 rounded-md text-xs font-bold font-mono border bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse flex items-center gap-1.5"
+            >
+              <UIcon name="i-heroicons-clock" class="w-3.5 h-3.5 animate-spin" />
+              <span>Pending OMR Upload</span>
+            </span>
+            <span 
+              v-else-if="getCompletionStatus(exam.id!)"
               class="px-2.5 py-1 rounded-md text-xs font-semibold font-mono border"
               :class="getCompletionStatus(exam.id!)!.result.score >= 60 ? 'bg-[var(--success-muted)] text-[var(--success)] border-[var(--success-border)]' : 'bg-[var(--error-muted)] text-[var(--error)] border-[var(--error-border)]'"
             >
@@ -164,25 +171,46 @@
 
         <!-- Button Actions -->
         <div class="mt-5 pt-4 border-t border-[var(--border-subtle)] flex gap-3">
-          <NuxtLink :to="activeMode === 'omr' ? `/dashboard/exams/${exam.id}?mode=omr` : `/dashboard/exams/${exam.id}`" class="flex-1">
+          <template v-if="activeMode === 'omr' && getPendingStatus(exam.id!)">
+            <NuxtLink :to="`/dashboard/upload?id=${exam.id}`" class="flex-1">
+              <UButton 
+                block 
+                class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-1.5 rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5 shadow-xs text-xs"
+              >
+                <UIcon name="i-heroicons-arrow-up-tray" class="w-3.5 h-3.5" />
+                <span>Upload OMR</span>
+              </UButton>
+            </NuxtLink>
             <UButton 
-              block 
-              class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--surface-base)] font-semibold py-2 rounded-lg transition cursor-pointer"
-            >
-              {{ activeMode === 'omr' ? 'Start Paper Exam' : (getCompletionStatus(exam.id!) ? 'Retake Exam' : 'Start Exam') }}
-            </UButton>
-          </NuxtLink>
-
-          <NuxtLink v-if="activeMode === 'online' && getCompletionStatus(exam.id!)" :to="`/dashboard/results/${getCompletionStatus(exam.id!)!.id}`">
-            <UButton 
+              block
               variant="outline"
-              class="border-[var(--border)] hover:bg-[var(--surface-overlay)] text-[var(--text-secondary)] font-medium px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
-              title="Review Attempt Details"
+              class="flex-1 border-[var(--error-border)] hover:bg-[var(--error-muted)] text-[var(--error)] font-semibold py-1.5 rounded-lg transition cursor-pointer flex items-center justify-center text-xs"
+              @click="cancelPendingAttempt(exam.id!)"
             >
-              <UIcon name="i-heroicons-magnifying-glass" class="w-3.5 h-3.5" />
-              <span>Review</span>
+              Cancel
             </UButton>
-          </NuxtLink>
+          </template>
+          <template v-else>
+            <NuxtLink :to="activeMode === 'omr' ? `/dashboard/exams/${exam.id}?mode=omr` : `/dashboard/exams/${exam.id}`" class="flex-1">
+              <UButton 
+                block 
+                class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--surface-base)] font-bold py-1.5 rounded-lg transition cursor-pointer text-xs justify-center flex"
+              >
+                {{ activeMode === 'omr' ? 'Start Paper Exam' : (getCompletionStatus(exam.id!) ? 'Retake Exam' : 'Start Exam') }}
+              </UButton>
+            </NuxtLink>
+
+            <NuxtLink v-if="activeMode === 'online' && getCompletionStatus(exam.id!)" :to="`/dashboard/results/${getCompletionStatus(exam.id!)!.id}`">
+              <UButton 
+                variant="outline"
+                class="border-[var(--border)] hover:bg-[var(--surface-overlay)] text-[var(--text-secondary)] font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 text-xs"
+                title="Review Attempt Details"
+              >
+                <UIcon name="i-heroicons-magnifying-glass" class="w-3.5 h-3.5" />
+                <span>Review</span>
+              </UButton>
+            </NuxtLink>
+          </template>
         </div>
       </div>
     </div>
@@ -225,7 +253,14 @@
               <!-- Graded Status -->
               <td class="py-3.5 px-4">
                 <span 
-                  v-if="getCompletionStatus(exam.id!)"
+                  v-if="activeMode === 'omr' && getPendingStatus(exam.id!)"
+                  class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse inline-flex items-center gap-1"
+                >
+                  <UIcon name="i-heroicons-clock" class="w-3 h-3 animate-spin" />
+                  <span>Pending OMR</span>
+                </span>
+                <span 
+                  v-else-if="getCompletionStatus(exam.id!)"
                   class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border"
                   :class="getCompletionStatus(exam.id!)!.result.score >= 60 ? 'bg-[var(--success-muted)] text-[var(--success)] border-[var(--success-border)]' : 'bg-[var(--error-muted)] text-[var(--error)] border-[var(--error-border)]'"
                 >
@@ -235,22 +270,38 @@
               </td>
               <!-- Actions -->
               <td class="py-3.5 px-4 text-right">
-                <div class="flex items-center justify-end gap-2">
-                  <NuxtLink :to="activeMode === 'omr' ? `/dashboard/exams/${exam.id}?mode=omr` : `/dashboard/exams/${exam.id}`">
-                    <UButton size="xs" class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-                      {{ activeMode === 'omr' ? 'Start Paper' : (getCompletionStatus(exam.id!) ? 'Retake' : 'Start Exam') }}
-                    </UButton>
-                  </NuxtLink>
-
-                  <NuxtLink v-if="activeMode === 'online' && getCompletionStatus(exam.id!)" :to="`/dashboard/results/${getCompletionStatus(exam.id!)!.id}`">
+                <div class="flex items-center justify-end gap-1.5">
+                  <template v-if="activeMode === 'omr' && getPendingStatus(exam.id!)">
+                    <NuxtLink :to="`/dashboard/upload?id=${exam.id}`">
+                      <UButton class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-2 py-1 rounded-md cursor-pointer flex items-center gap-1 shadow-sm text-[10px]">
+                        <UIcon name="i-heroicons-arrow-up-tray" class="w-3 h-3" />
+                        <span>Upload OMR</span>
+                      </UButton>
+                    </NuxtLink>
                     <UButton 
                       variant="outline"
-                      size="xs"
-                      class="border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-overlay)] font-bold px-2 py-1.5 rounded-lg cursor-pointer"
+                      class="border-[var(--error-border)] hover:bg-[var(--error-muted)] text-[var(--error)] font-bold px-2 py-1 rounded-md cursor-pointer text-[10px]"
+                      @click="cancelPendingAttempt(exam.id!)"
                     >
-                      Review
+                      Cancel
                     </UButton>
-                  </NuxtLink>
+                  </template>
+                  <template v-else>
+                    <NuxtLink :to="activeMode === 'omr' ? `/dashboard/exams/${exam.id}?mode=omr` : `/dashboard/exams/${exam.id}`">
+                      <UButton class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold px-2 py-1 rounded-md cursor-pointer text-[10px]">
+                        {{ activeMode === 'omr' ? 'Start Paper' : (getCompletionStatus(exam.id!) ? 'Retake' : 'Start Exam') }}
+                      </UButton>
+                    </NuxtLink>
+
+                    <NuxtLink v-if="activeMode === 'online' && getCompletionStatus(exam.id!)" :to="`/dashboard/results/${getCompletionStatus(exam.id!)!.id}`">
+                      <UButton 
+                        variant="outline"
+                        class="border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-overlay)] font-bold px-2 py-1 rounded-md cursor-pointer text-[10px]"
+                      >
+                        Review
+                      </UButton>
+                    </NuxtLink>
+                  </template>
                 </div>
               </td>
             </tr>
@@ -258,6 +309,17 @@
         </table>
       </div>
     </div>
+
+    <!-- Cancel Paper Attempt Confirmation Modal -->
+    <ConfirmationModal
+      v-model="showCancelModal"
+      title="Discard Paper Attempt?"
+      message="Are you sure you want to cancel and delete this pending paper attempt? You will not be able to grade it."
+      confirm-label="Discard Attempt"
+      type="error"
+      icon="i-heroicons-trash"
+      @confirm="executeCancelAttempt"
+    />
   </div>
 </template>
 
@@ -266,6 +328,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { examDataUtils } from '~/utils/exam-data'
 import { useAnalyticsStore } from '~/stores/analytics'
+import { useAuthStore } from '~/stores/auth'
 import type { Exam } from '~/types/exam'
 
 definePageMeta({
@@ -280,9 +343,7 @@ const loading = ref(true)
 const exams = ref<Partial<Exam>[]>([])
 const activeFilter = ref<'ALL' | 'FE' | 'IP'>('ALL')
 const activeMode = ref<'online' | 'omr'>('online')
-
-// Persistent view mode saved in localStorage
-const viewMode = useStorage<'card' | 'table'>('philnits_exams_view_mode', 'card')
+const viewMode = ref<'card' | 'table'>('card')
 
 const analyticsStore = useAnalyticsStore()
 
@@ -290,6 +351,17 @@ onMounted(async () => {
   try {
     exams.value = await examDataUtils.getAvailableExams()
     await analyticsStore.fetchSubmissions()
+
+    // Restore persistent states on client side to avoid hydration mismatch
+    const savedViewMode = localStorage.getItem('philnits_exams_view_mode')
+    if (savedViewMode === 'card' || savedViewMode === 'table') {
+      viewMode.value = savedViewMode
+    }
+    
+    const savedActiveMode = localStorage.getItem('philnits_exams_active_mode')
+    if (savedActiveMode === 'online' || savedActiveMode === 'omr') {
+      activeMode.value = savedActiveMode
+    }
   } catch (err) {
     console.error('Failed to load exams index:', err)
   } finally {
@@ -297,14 +369,71 @@ onMounted(async () => {
   }
 })
 
+const changeViewMode = (mode: 'card' | 'table') => {
+  viewMode.value = mode
+  localStorage.setItem('philnits_exams_view_mode', mode)
+}
+
+const changeActiveMode = (mode: 'online' | 'omr') => {
+  activeMode.value = mode
+  localStorage.setItem('philnits_exams_active_mode', mode)
+}
+
 const filteredExams = computed(() => {
   if (activeFilter.value === 'ALL') return exams.value
   return exams.value.filter(e => e.examType === activeFilter.value)
 })
 
 const getCompletionStatus = (examId: string) => {
-  const matching = analyticsStore.submissions.filter(s => s.examId === examId)
+  const matching = analyticsStore.submissions.filter(s => s.examId === examId && (s.result.topicBreakdown as any)?.__status !== 'pending_grading')
   if (matching.length === 0) return null
   return matching.sort((a, b) => b.result.score - a.result.score)[0]
+}
+
+const getPendingStatus = (examId: string) => {
+  return analyticsStore.pendingSubmissions.find(s => s.examId === examId)
+}
+
+const showCancelModal = ref(false)
+const examIdToCancel = ref('')
+
+const cancelPendingAttempt = (examId: string) => {
+  examIdToCancel.value = examId
+  showCancelModal.value = true
+}
+
+const executeCancelAttempt = async () => {
+  if (!examIdToCancel.value) return
+  
+  const authStore = useAuthStore()
+  const pendingSubmission = analyticsStore.pendingSubmissions.find(s => s.examId === examIdToCancel.value)
+  
+  if (pendingSubmission) {
+    // Local delete
+    analyticsStore.submissions = analyticsStore.submissions.filter(s => s.id !== pendingSubmission.id)
+    
+    // Remote delete if authenticated
+    if (authStore.isAuthenticated && !authStore.isMock) {
+      try {
+        const supabase = useSupabaseClient()
+        const { data: { session } } = await supabase.auth.getSession()
+        const headers: Record<string, string> = {}
+        if (session?.access_token) {
+          headers.Authorization = `Bearer ${session.access_token}`
+        }
+        
+        await $fetch(`/api/submissions`, {
+          method: 'DELETE',
+          headers,
+          query: { id: pendingSubmission.id }
+        })
+      } catch (err) {
+        console.error('Failed to delete pending submission from backend:', err)
+      }
+    }
+  }
+  
+  showCancelModal.value = false
+  examIdToCancel.value = ''
 }
 </script>

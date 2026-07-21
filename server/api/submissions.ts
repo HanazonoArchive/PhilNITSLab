@@ -163,4 +163,30 @@ export default defineEventHandler(async (event) => {
 
     return { success: true, data }
   }
+
+  if (method === 'DELETE') {
+    const query = getQuery(event)
+    const id = query.id as string
+    if (!id) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Missing submission ID'
+      })
+    }
+
+    const { error } = await client
+      .from('submissions')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', user.id)
+
+    if (error) {
+      throw createError({
+        statusCode: 500,
+        statusMessage: `Database delete error: ${error.message}`
+      })
+    }
+
+    return { success: true }
+  }
 })
