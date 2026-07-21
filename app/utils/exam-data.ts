@@ -51,11 +51,12 @@ export const examDataUtils = {
       }
     })
     
+    const total = questions.length || 1
     return {
       totalQuestions: questions.length,
       correct,
       wrong: questions.length - correct,
-      score: Number(((correct / questions.length) * 100).toFixed(2)),
+      score: Number(((correct / total) * 100).toFixed(2)),
       results,
       topicBreakdown: this.calculateTopicBreakdown(results, questions)
     }

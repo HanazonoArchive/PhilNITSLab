@@ -204,12 +204,27 @@ export const useAnalyticsStore = defineStore('analytics', {
         timeTaken: 300 // default 5m
       }
       
-      // Remove mock database entries if it's the first actual exam taken
-      const hasOnlyMocks = this.submissions.every(s => s.id.startsWith('mock_'))
-      if (hasOnlyMocks) {
-        this.submissions = []
+      this.submissions.push(newSubmission)
+    },
+
+    recordSubmission(exam: Exam, answers: UserAnswer[], result: ExamResult, timeTaken: number = 0) {
+      const authStore = useAuthStore()
+      
+      const newSubmission: ExamSubmission = {
+        id: Math.random().toString(36).substring(7),
+        userId: authStore.user?.id || 'guest',
+        examId: exam.id,
+        examType: exam.examType,
+        year: exam.year,
+        season: exam.season,
+        answers,
+        result,
+        completedAt: new Date().toISOString(),
+        timeTaken: timeTaken || 300
       }
       
+      // Remove any pending paper attempt for this exam once graded
+      this.submissions = this.submissions.filter(s => !(s.examId === exam.id && (s.result.topicBreakdown as any)?.__status === 'pending_grading'))
       this.submissions.push(newSubmission)
     },
     

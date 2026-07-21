@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { Exam, UserAnswer, ExamResult } from '~/types/exam'
+import type { Exam, Question, UserAnswer, ExamResult } from '~/types/exam'
 import { examDataUtils } from '~/utils/exam-data'
 
 interface ExamState {
@@ -26,9 +26,9 @@ export const useExamStore = defineStore('exam', {
   }),
   
   getters: {
-    currentQuestion: (state) => {
+    currentQuestion: (state): Question | null => {
       if (!state.activeExam) return null
-      return state.activeExam.questions[state.currentQuestionIndex]
+      return state.activeExam.questions[state.currentQuestionIndex] ?? null
     },
     isLastQuestion: (state) => {
       if (!state.activeExam) return true
@@ -48,11 +48,11 @@ export const useExamStore = defineStore('exam', {
       this.startTime = Date.now()
       this.timeLeft = exam.timeLimit * 60 // minutes to seconds
       
-      // Initialize empty answers array
+      // Initialize empty answers array (no confidence pre-selected)
       this.answers = exam.questions.map(q => ({
         questionId: q.id,
         selected: '',
-        confidence: 3, // default to somewhat sure
+        confidence: 0, // unselected by default
         timeSpent: 0
       }))
       

@@ -73,10 +73,12 @@
       <LoadingSpinner message="Scanning mock exam database..." />
     </div>
     
-    <div v-else-if="filteredExams.length === 0" class="py-14 text-center bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] max-w-lg mx-auto">
-      <p class="text-2xl mb-2">📭</p>
-      <h3 class="text-[var(--text-secondary)] font-semibold">No exams found</h3>
-      <p class="text-xs text-[var(--text-tertiary)] mt-1">Please try modifying your search filter.</p>
+    <div v-else-if="filteredExams.length === 0" class="py-14 text-center bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] max-w-lg mx-auto space-y-2">
+      <div class="w-12 h-12 rounded-2xl bg-[var(--surface-sunken)] text-[var(--text-tertiary)] flex items-center justify-center mx-auto border border-[var(--border-subtle)] mb-1">
+        <UIcon name="i-heroicons-inbox" class="w-6 h-6" />
+      </div>
+      <h3 class="text-[var(--text-secondary)] font-bold text-sm">No exams found</h3>
+      <p class="text-xs text-[var(--text-tertiary)]">Please try modifying your search filter.</p>
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5 stagger-enter">
@@ -109,37 +111,35 @@
             </span>
           </div>
 
-          <!-- Exam Title -->
+          <!-- Exam Title & ID -->
           <div>
-            <h3 class="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors duration-200">
-              {{ exam.year }} · {{ exam.season }} Session
+            <h3 class="text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors duration-200">
+              {{ exam.title || `${exam.year} · ${exam.season} Session` }}
             </h3>
-            <p class="text-xs text-[var(--text-tertiary)] mt-0.5 font-mono">ID: {{ exam.id }}</p>
+            <p class="text-xs text-[var(--text-tertiary)] mt-1 font-mono">ID: {{ exam.id }}</p>
           </div>
 
           <!-- Specifications -->
           <div class="grid grid-cols-2 gap-3 bg-[var(--surface-sunken)] p-3 rounded-lg border border-[var(--border-subtle)]">
             <div>
-              <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider">Questions</p>
-              <p class="text-sm font-medium text-[var(--text-primary)] font-mono">{{ exam.totalQuestions }} questions</p>
+              <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider">Questions</p>
+              <p class="text-sm font-bold text-[var(--text-primary)] font-mono">{{ exam.totalQuestions }} items</p>
             </div>
             <div>
-              <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider">Duration</p>
-              <p class="text-sm font-medium text-[var(--text-primary)] font-mono">{{ exam.timeLimit }} mins</p>
+              <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider">Time Limit</p>
+              <p class="text-sm font-bold text-[var(--text-primary)] font-mono">{{ exam.timeLimit }} mins</p>
             </div>
           </div>
 
-          <!-- Coverage Topics -->
-          <div class="flex flex-wrap gap-1.5">
-            <span 
-              v-for="topic in exam.topics?.slice(0, 4)" 
-              :key="topic" 
-              class="text-xs px-2 py-0.5 bg-[var(--surface-overlay)] text-[var(--text-tertiary)] rounded font-medium"
-            >
-              {{ topic }}
+          <!-- Feature Badges -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="text-[10px] font-bold px-2 py-0.5 bg-[var(--accent-muted)] text-[var(--accent)] rounded border border-[var(--accent-border)] flex items-center gap-1">
+              <UIcon name="i-heroicons-document-text" class="w-3 h-3" />
+              <span>Official PDF Document</span>
             </span>
-            <span v-if="exam.topics && exam.topics.length > 4" class="text-xs px-2 py-0.5 text-[var(--text-tertiary)]">
-              +{{ exam.topics.length - 4 }} more
+            <span class="text-[10px] font-bold px-2 py-0.5 bg-[var(--surface-overlay)] text-[var(--text-secondary)] rounded border border-[var(--border)] flex items-center gap-1">
+              <UIcon name="i-heroicons-check-circle" class="w-3 h-3 text-[var(--success)]" />
+              <span>Instant Scoring</span>
             </span>
           </div>
         </div>

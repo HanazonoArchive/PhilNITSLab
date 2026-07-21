@@ -1,7 +1,7 @@
 import { defineEventHandler, getQuery, createError } from 'h3'
 import fs from 'fs'
 import path from 'path'
-import type { Exam } from '~/types/exam'
+import { normalizeExamData } from '~~/server/utils/exam-helper'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -11,7 +11,6 @@ export default defineEventHandler(async (event) => {
 
   // If a specific exam ID is requested
   if (examId) {
-    // Validate id to prevent directory traversal
     if (!/^[a-zA-Z0-9_-]+$/.test(examId)) {
       throw createError({
         statusCode: 400,
@@ -30,8 +29,8 @@ export default defineEventHandler(async (event) => {
 
     try {
       const fileData = fs.readFileSync(filePath, 'utf-8')
-      const exam: Exam = JSON.parse(fileData)
-      return exam
+      const raw = JSON.parse(fileData)
+      return normalizeExamData(raw, examId)
     } catch (err) {
       console.error(err)
       throw createError({
@@ -41,7 +40,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // Otherwise, return all available exams (metadata only to keep payload small)
+  // Return metadata for available exams
   try {
     if (!fs.existsSync(examsDir)) {
       return []
@@ -51,17 +50,21 @@ export default defineEventHandler(async (event) => {
     const examsMetadata = files
       .filter(file => file.endsWith('.json'))
       .map(file => {
+        const fileId = file.replace('.json', '')
         const filePath = path.join(examsDir, file)
         const fileData = fs.readFileSync(filePath, 'utf-8')
-        const exam: Exam = JSON.parse(fileData)
+        const raw = JSON.parse(fileData)
+        const exam = normalizeExamData(raw, fileId)
         return {
           id: exam.id,
+          title: exam.title,
           examType: exam.examType,
           year: exam.year,
           season: exam.season,
           totalQuestions: exam.totalQuestions,
           timeLimit: exam.timeLimit,
-          topics: exam.topics
+          topics: exam.topics,
+          pdfUrl: exam.pdfUrl
         }
       })
 

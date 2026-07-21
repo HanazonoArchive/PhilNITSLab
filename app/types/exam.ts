@@ -3,33 +3,48 @@ export interface Option {
   text: string
 }
 
+export interface ExamImage {
+  url: string
+  alt?: string
+  caption?: string
+  scale?: number
+  width?: number
+  height?: number
+}
+
 export interface Question {
   id: number
   number: number
   topic: string
   difficulty: 'Easy' | 'Medium' | 'Hard'
   question: string
+  images?: ExamImage[]
+  diagramType?: 'flowchart' | 'logic_circuit' | 'network_topology' | 'er_diagram' | 'data_table' | 'code_snippet'
+  pdfPage?: number
+  pdfBoundingBox?: { x: number; y: number; width: number; height: number }
   options: Option[]
   correctAnswer: string
   explanation: string
-  conceptTags: string[]
+  conceptTags?: string[]
 }
 
 export interface Exam {
   id: string
+  title?: string
   examType: 'FE' | 'IP'
-  year: number
-  season: 'Spring' | 'Autumn'
+  year: number | string
+  season: 'Spring' | 'Autumn' | 'October' | string
+  pdfUrl?: string
   totalQuestions: number
   timeLimit: number
-  topics: string[]
+  topics?: string[]
   questions: Question[]
 }
 
 export interface UserAnswer {
   questionId: number
   selected: string
-  confidence: 1 | 2 | 3 | 4 | 5
+  confidence: 0 | 1 | 2 | 3 | 4 | 5
   timeSpent: number // in seconds
 }
 
@@ -55,8 +70,8 @@ export interface ExamSubmission {
   userId: string
   examId: string
   examType: 'FE' | 'IP'
-  year: number
-  season: 'Spring' | 'Autumn'
+  year: number | string
+  season: 'Spring' | 'Autumn' | 'October' | string
   answers: UserAnswer[]
   result: ExamResult
   completedAt: string

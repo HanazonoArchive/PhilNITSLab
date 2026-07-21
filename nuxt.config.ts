@@ -14,6 +14,10 @@ export default defineNuxtConfig({
   },
   devtools: { enabled: true },
 
+  experimental: {
+    appManifest: false
+  },
+
   future: {
     compatibilityVersion: 4,
   },

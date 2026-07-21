@@ -4,7 +4,7 @@
       <!-- Logo & Title -->
       <NuxtLink to="/" class="flex items-center gap-2.5">
         <img src="~/assets/images/logo.svg" alt="PhilNITS Lab" class="w-7 h-7" />
-        <span class="text-sm font-semibold text-[var(--text-primary)] tracking-wide">
+        <span class="text-sm font-bold text-[var(--text-primary)] tracking-wide">
           PhilNITS Lab
         </span>
       </NuxtLink>
@@ -13,23 +13,23 @@
       <nav class="hidden md:flex items-center gap-6 text-sm">
         <NuxtLink 
           to="/" 
-          class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" 
-          active-class="text-[var(--text-primary)] font-medium"
+          class="font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors" 
+          active-class="text-[var(--accent)] font-bold"
         >
           Home
         </NuxtLink>
         <NuxtLink 
           to="/about" 
-          class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" 
-          active-class="text-[var(--text-primary)] font-medium"
+          class="font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors" 
+          active-class="text-[var(--accent)] font-bold"
         >
           About
         </NuxtLink>
         <NuxtLink 
           v-if="isAuthenticated" 
           to="/dashboard" 
-          class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" 
-          active-class="text-[var(--text-primary)] font-medium"
+          class="font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors" 
+          active-class="text-[var(--accent)] font-bold"
         >
           Dashboard
         </NuxtLink>
@@ -49,14 +49,14 @@
           <UAvatar
             :src="userAvatar || undefined"
             :alt="userName"
-            class="w-7 h-7 flex-shrink-0 border border-[var(--border)] rounded-full"
+            class="w-7 h-7 flex-shrink-0 border border-[var(--border)] rounded-lg!"
           />
         </template>
         <template v-else>
           <NuxtLink to="/auth">
             <UButton 
               size="sm" 
-              class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--surface-base)] font-semibold text-xs px-4 py-1.5 rounded-lg cursor-pointer"
+              class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs px-4 py-1.5 rounded-lg cursor-pointer"
             >
               Sign In
             </UButton>

@@ -1,31 +1,31 @@
 <template>
-  <div class="space-y-7 animate-enter">
-    <!-- Top Greeting Header -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)]">
+  <div class="space-y-7 animate-enter max-w-6xl mx-auto">
+    <!-- Top Greeting & Quick Action Hero Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[var(--surface-raised)] p-6 rounded-xl border border-[var(--border)] shadow-xs">
       <div class="space-y-1">
         <h1 class="text-xl font-bold text-[var(--text-primary)]">
-          Welcome, <span class="text-[var(--accent)]">{{ userName }}</span>
+          Welcome back, <span class="text-[var(--accent)]">{{ userName }}</span>
         </h1>
-        <p class="text-[var(--text-secondary)] text-sm">Ready to master your PhilNITS FE and IP review? Here is your study health report.</p>
+        <p class="text-[var(--text-secondary)] text-sm">PhilNITS IP & FE Exam Preparation Portal.</p>
       </div>
 
       <!-- Quick Action buttons -->
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2.5">
         <NuxtLink to="/dashboard/exams">
           <UButton 
             icon="i-heroicons-document-text"
-            class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--surface-base)] font-semibold px-4 py-2 rounded-lg text-xs cursor-pointer"
+            class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold px-4 py-2.5 rounded-lg text-xs cursor-pointer shadow-xs"
           >
-            Start Timed Exam
+            Start Practice Exam
           </UButton>
         </NuxtLink>
         <NuxtLink to="/dashboard/upload">
           <UButton 
             variant="outline"
-            icon="i-heroicons-arrow-up-tray"
-            class="border-[var(--border)] hover:bg-[var(--surface-overlay)] text-[var(--text-secondary)] font-medium px-4 py-2 rounded-lg text-xs cursor-pointer"
+            icon="i-heroicons-camera"
+            class="border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-overlay)] font-semibold px-4 py-2.5 rounded-lg text-xs cursor-pointer"
           >
-            Upload Answer Sheet
+            Upload OMR Sheet
           </UButton>
         </NuxtLink>
       </div>
@@ -33,83 +33,66 @@
 
     <!-- Loading State -->
     <div v-if="loading" class="py-12">
-      <LoadingSpinner message="Calculating study performance matrices..." />
+      <LoadingSpinner message="Loading exam records..." />
     </div>
 
     <template v-else>
-      <!-- Key Statistics Summary Widgets -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 stagger-enter">
-        <div class="bg-[var(--surface-raised)] p-4 rounded-xl border border-[var(--border)]">
-          <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider mb-1">Mock Papers Taken</p>
+      <!-- Key Statistics Widgets -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] shadow-xs">
+          <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider mb-1">Exams Completed</p>
           <p class="text-2xl font-bold text-[var(--text-primary)] font-mono">{{ totalPapers }}</p>
-          <span class="text-xs text-[var(--accent)]">FE & IP Sessions</span>
+          <span class="text-xs text-[var(--accent)] font-semibold">PhilNITS IP & FE Attempts</span>
         </div>
-        <div class="bg-[var(--surface-raised)] p-4 rounded-xl border border-[var(--border)]">
-          <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider mb-1">Questions Attempted</p>
+
+        <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] shadow-xs">
+          <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider mb-1">Total Questions Answered</p>
           <p class="text-2xl font-bold text-[var(--text-primary)] font-mono">{{ totalQuestions }}</p>
-          <span class="text-xs text-[var(--text-tertiary)]">Practiced items</span>
+          <span class="text-xs text-[var(--text-secondary)] font-medium">Practiced items</span>
         </div>
-        <div class="bg-[var(--surface-raised)] p-4 rounded-xl border border-[var(--border)]">
-          <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider mb-1">Average Score</p>
+
+        <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] shadow-xs">
+          <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider mb-1">Average Accuracy Score</p>
           <p class="text-2xl font-bold font-mono" :class="averageScoreColor">
             {{ totalPapers === 0 ? '—' : Math.round(averageScore) + '%' }}
           </p>
-          <span class="text-xs" :class="totalPapers === 0 ? 'text-[var(--text-tertiary)]' : averageScore >= 60 ? 'text-[var(--success)]' : 'text-[var(--error)]'">
-            {{ totalPapers === 0 ? 'No sessions' : averageScore >= 60 ? 'Passing Range' : 'Below Passing' }}
+          <span class="text-xs font-semibold" :class="totalPapers === 0 ? 'text-[var(--text-tertiary)]' : averageScore >= 60 ? 'text-[var(--success)]' : 'text-[var(--error)]'">
+            {{ totalPapers === 0 ? 'No completed sessions' : averageScore >= 60 ? 'Passing Range (≥60%)' : 'Below Passing (<60%)' }}
           </span>
         </div>
-        <div class="bg-[var(--surface-raised)] p-4 rounded-xl border border-[var(--border)]">
-          <p class="text-xs text-[var(--text-tertiary)] font-medium uppercase tracking-wider mb-1">Calibration Quality</p>
-          <p class="text-2xl font-bold text-[var(--accent)] font-mono">{{ calibrationLabel }}</p>
-          <span class="text-xs text-[var(--text-tertiary)]">Confidence matching</span>
-        </div>
       </div>
 
-      <!-- Charts & Insights Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div>
-          <PassProbability />
-        </div>
-        <div>
-          <TopicRadar />
-        </div>
-        <div>
-          <WeakTopicsList />
-        </div>
-      </div>
-
-      <!-- Recent Exam Attempts Logs -->
-      <div class="bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] overflow-hidden">
-        <div class="p-5 border-b border-[var(--border)] flex justify-between items-center">
-          <h3 class="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+      <!-- Recent Exam Attempts Table -->
+      <div class="bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] overflow-hidden shadow-xs">
+        <div class="p-5 border-b border-[var(--border)] flex justify-between items-center bg-[var(--surface-sunken)]">
+          <h3 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
             <UIcon name="i-heroicons-clock" class="w-4 h-4 text-[var(--accent)]" />
-            <span>Recent Activity</span>
+            <span>Recent Exam Activity</span>
           </h3>
-          <NuxtLink to="/dashboard/analytics" class="text-xs text-[var(--accent)] hover:underline flex items-center gap-1">
-            <span>View Analytics Insights</span>
-            <UIcon name="i-heroicons-arrow-right" class="w-3 h-3" />
+          <NuxtLink to="/dashboard/analytics" class="text-xs text-[var(--accent)] font-bold hover:underline flex items-center gap-1">
+            <span>View All History</span>
+            <UIcon name="i-heroicons-arrow-right" class="w-3.5 h-3.5" />
           </NuxtLink>
         </div>
         
-        <div v-if="recentSubmissions.length === 0" class="p-10 text-center text-sm text-[var(--text-tertiary)]">
-          No mock exam history found. Try taking an exam to get started!
+        <div v-if="recentSubmissions.length === 0" class="p-12 text-center text-sm text-[var(--text-tertiary)] space-y-3">
+          <UIcon name="i-heroicons-document-text" class="w-10 h-10 mx-auto text-[var(--text-tertiary)]" />
+          <p class="font-medium">No exam history recorded yet. Start your first practice exam to begin!</p>
+          <NuxtLink to="/dashboard/exams" class="inline-block mt-2">
+            <UButton class="bg-[var(--accent)] text-white font-bold text-xs cursor-pointer">Browse Practice Papers</UButton>
+          </NuxtLink>
         </div>
+
         <div v-else class="divide-y divide-[var(--border-subtle)]">
           <div 
             v-for="sub in recentSubmissions" 
             :key="sub.id"
-            class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[var(--surface-sunken)] transition-colors duration-150"
+            class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[var(--surface-overlay)] transition-colors duration-150"
           >
             <div class="space-y-0.5">
               <div class="flex items-center gap-2">
-                <span class="text-sm font-semibold text-[var(--text-primary)]">
+                <span class="text-sm font-bold text-[var(--text-primary)]">
                   {{ sub.examType }} {{ sub.year }} {{ sub.season }}
-                </span>
-                <span 
-                  class="text-xs font-mono px-2 py-0.5 rounded border"
-                  :class="sub.id.startsWith('mock_') ? 'bg-[var(--surface-overlay)] text-[var(--text-tertiary)] border-[var(--border)]' : 'bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent-border)]'"
-                >
-                  {{ sub.id.startsWith('mock_') ? 'Sample' : 'Actual' }}
                 </span>
               </div>
               <p class="text-xs text-[var(--text-tertiary)]">
@@ -118,23 +101,22 @@
             </div>
             
             <div class="flex items-center justify-between md:justify-end gap-5">
-              <!-- Pending Grading State -->
+              <!-- Pending OMR State -->
               <template v-if="(sub.result.topicBreakdown as any)?.__status === 'pending_grading'">
                 <div class="text-right">
                   <span class="text-xs font-semibold text-[var(--warning)] flex items-center gap-1">
                     <UIcon name="i-heroicons-clock" class="w-3.5 h-3.5 flex-shrink-0 animate-pulse" />
-                    <span>Pending Grading</span>
+                    <span>Pending OMR Scan</span>
                   </span>
-                  <p class="text-[10px] text-[var(--text-tertiary)] mt-0.5">Requires OMR upload</p>
+                  <p class="text-[10px] text-[var(--text-tertiary)] mt-0.5">Requires answer sheet photo</p>
                 </div>
 
                 <NuxtLink :to="`/dashboard/upload?id=${sub.id}`">
                   <UButton 
-                    size="sm"
-                    class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--surface-base)] font-semibold rounded-lg cursor-pointer text-xs flex items-center gap-1"
+                    size="xs"
+                    class="bg-[var(--accent)] text-white font-bold rounded-lg cursor-pointer text-xs"
                   >
-                    <UIcon name="i-heroicons-arrow-up-tray" class="w-3.5 h-3.5" />
-                    <span>Upload Sheet</span>
+                    Upload Photo
                   </UButton>
                 </NuxtLink>
               </template>
@@ -143,7 +125,7 @@
               <template v-else>
                 <div class="text-right">
                   <p 
-                    class="text-sm font-semibold font-mono"
+                    class="text-sm font-bold font-mono"
                     :class="sub.result.score >= 60 ? 'text-[var(--success)]' : 'text-[var(--error)]'"
                   >
                     {{ Math.round(sub.result.score) }}%
@@ -153,13 +135,13 @@
                   </p>
                 </div>
 
-                <NuxtLink :to="`/dashboard/results/${sub.id}`">
+                <NuxtLink :to="`/dashboard/exams/${sub.examId}`">
                   <UButton 
-                    size="sm"
+                    size="xs"
                     variant="outline"
-                    class="border-[var(--border)] hover:bg-[var(--surface-overlay)] text-[var(--text-secondary)] rounded-lg cursor-pointer text-xs"
+                    class="border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-primary)] rounded-lg cursor-pointer font-bold"
                   >
-                    Review
+                    Review Exam
                   </UButton>
                 </NuxtLink>
               </template>
@@ -219,32 +201,10 @@ const averageScoreColor = computed(() => {
   return 'text-[var(--error)]'
 })
 
-// Calibration Diagnosis rating
-const calibrationLabel = computed(() => {
-  const data = analyticsStore.confidenceCalibration
-  const hasLogs = analyticsStore.gradedSubmissions.length > 0
-  if (!hasLogs) return 'N/A'
-  
-  let totalError = 0
-  let count = 0
-  data.forEach(d => {
-    if (d.count > 0 || d.accuracy > 0) {
-      totalError += Math.abs(d.confidence * 20 - d.accuracy)
-      count++
-    }
-  })
-  
-  const avgError = count > 0 ? totalError / count : 20
-  
-  if (avgError < 10) return 'High Accuracy'
-  if (avgError < 22) return 'Moderate'
-  return 'Mismatched'
-})
-
 const recentSubmissions = computed(() => {
   return [...analyticsStore.submissions]
     .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime())
-    .slice(0, 4)
+    .slice(0, 5)
 })
 
 const formatDate = (isoStr: string) => {
