@@ -7,29 +7,51 @@
         <p class="text-[var(--text-secondary)] text-sm">Select a mock exam paper to test your knowledge under real exam conditions.</p>
       </div>
       
-      <!-- Filter Toggle -->
-      <div class="flex bg-[var(--surface-raised)] p-1 rounded-lg border border-[var(--border)] gap-0.5">
-        <button 
-          @click="activeFilter = 'ALL'"
-          class="px-6 py-1.5 min-w-[100px] rounded-md text-xs font-medium transition cursor-pointer text-center"
-          :class="activeFilter === 'ALL' ? 'bg-[var(--accent)] text-[var(--surface-base)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
-        >
-          All Exams
-        </button>
-        <button 
-          @click="activeFilter = 'FE'"
-          class="px-6 py-1.5 min-w-[100px] rounded-md text-xs font-medium transition cursor-pointer text-center"
-          :class="activeFilter === 'FE' ? 'bg-[var(--accent)] text-[var(--surface-base)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
-        >
-          FE Only
-        </button>
-        <button 
-          @click="activeFilter = 'IP'"
-          class="px-6 py-1.5 min-w-[100px] rounded-md text-xs font-medium transition cursor-pointer text-center"
-          :class="activeFilter === 'IP' ? 'bg-[var(--accent)] text-[var(--surface-base)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
-        >
-          IP Only
-        </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Filter Toggle -->
+        <div class="flex bg-[var(--surface-raised)] p-1 rounded-lg border border-[var(--border)] gap-0.5">
+          <button 
+            @click="activeFilter = 'ALL'"
+            class="px-4 py-1.5 min-w-[70px] rounded-md text-xs font-semibold transition cursor-pointer text-center"
+            :class="activeFilter === 'ALL' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+          >
+            All
+          </button>
+          <button 
+            @click="activeFilter = 'FE'"
+            class="px-4 py-1.5 min-w-[70px] rounded-md text-xs font-semibold transition cursor-pointer text-center"
+            :class="activeFilter === 'FE' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+          >
+            FE
+          </button>
+          <button 
+            @click="activeFilter = 'IP'"
+            class="px-4 py-1.5 min-w-[70px] rounded-md text-xs font-semibold transition cursor-pointer text-center"
+            :class="activeFilter === 'IP' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+          >
+            IP
+          </button>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="flex bg-[var(--surface-raised)] p-1 rounded-lg border border-[var(--border)] gap-0.5">
+          <button 
+            @click="viewMode = 'card'"
+            class="p-1.5 rounded-md transition cursor-pointer flex items-center justify-center"
+            :class="viewMode === 'card' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+            title="Grid Card View"
+          >
+            <UIcon name="i-heroicons-squares-2x2" class="w-4 h-4" />
+          </button>
+          <button 
+            @click="viewMode = 'table'"
+            class="p-1.5 rounded-md transition cursor-pointer flex items-center justify-center"
+            :class="viewMode === 'table' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+            title="List Table View"
+          >
+            <UIcon name="i-heroicons-bars-3" class="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
 
@@ -68,7 +90,7 @@
       </ol>
     </div>
 
-    <!-- Main Grid -->
+    <!-- Main Content List -->
     <div v-if="loading" class="py-12">
       <LoadingSpinner message="Scanning mock exam database..." />
     </div>
@@ -81,7 +103,8 @@
       <p class="text-xs text-[var(--text-tertiary)]">Please try modifying your search filter.</p>
     </div>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5 stagger-enter">
+    <!-- Layout 1: Grid Card Style (Default) -->
+    <div v-else-if="viewMode === 'card'" class="grid grid-cols-1 md:grid-cols-2 gap-5 stagger-enter">
       <div 
         v-for="exam in filteredExams" 
         :key="exam.id" 
@@ -91,12 +114,7 @@
           <!-- Metadata Tag -->
           <div class="flex justify-between items-start">
             <span 
-              class="px-2.5 py-1 rounded-md font-semibold text-xs tracking-wider uppercase border"
-              :class="[
-                exam.examType === 'FE' 
-                  ? 'bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent-border)]' 
-                  : 'bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent-border)]'
-              ]"
+              class="px-2.5 py-1 rounded-md font-semibold text-xs tracking-wider uppercase border bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent-border)]"
             >
               {{ exam.examType }} EXAM
             </span>
@@ -168,11 +186,84 @@
         </div>
       </div>
     </div>
+
+    <!-- Layout 2: Row Table Style (Compact List) -->
+    <div v-else-if="viewMode === 'table'" class="bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] overflow-hidden shadow-2xs stagger-enter">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[var(--surface-sunken)] border-b border-[var(--border)] text-[10px] text-[var(--text-tertiary)] font-bold uppercase tracking-wider">
+              <th class="py-3 px-4">Exam Paper Title</th>
+              <th class="py-3 px-4 w-28">Exam Type</th>
+              <th class="py-3 px-4 w-32">Total Questions</th>
+              <th class="py-3 px-4 w-32">Time Limit</th>
+              <th class="py-3 px-4 w-40">Grades / Status</th>
+              <th class="py-3 px-4 text-right w-48">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-subtle)]/20 text-xs text-[var(--text-primary)] font-semibold">
+            <tr v-for="exam in filteredExams" :key="exam.id" class="hover:bg-[var(--surface-sunken)]/50 transition duration-150">
+              <!-- Title & ID -->
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-sm text-[var(--text-primary)]">{{ exam.title || `${exam.year} · ${exam.season} Session` }}</div>
+                <div class="text-[10px] text-[var(--text-tertiary)] font-mono mt-0.5">ID: {{ exam.id }}</div>
+              </td>
+              <!-- Type -->
+              <td class="py-3.5 px-4">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[var(--accent-muted)] text-[var(--accent)] border border-[var(--accent-border)]">
+                  {{ exam.examType }} Exam
+                </span>
+              </td>
+              <!-- Questions -->
+              <td class="py-3.5 px-4 font-mono text-[var(--text-secondary)]">
+                {{ exam.totalQuestions }} questions
+              </td>
+              <!-- Time Limit -->
+              <td class="py-3.5 px-4 font-mono text-[var(--text-secondary)]">
+                {{ exam.timeLimit }} minutes
+              </td>
+              <!-- Graded Status -->
+              <td class="py-3.5 px-4">
+                <span 
+                  v-if="getCompletionStatus(exam.id!)"
+                  class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border"
+                  :class="getCompletionStatus(exam.id!)!.result.score >= 60 ? 'bg-[var(--success-muted)] text-[var(--success)] border-[var(--success-border)]' : 'bg-[var(--error-muted)] text-[var(--error)] border-[var(--error-border)]'"
+                >
+                  Score: {{ Math.round(getCompletionStatus(exam.id!)!.result.score) }}%
+                </span>
+                <span v-else class="text-[10px] text-[var(--text-tertiary)] font-medium italic">No attempts yet</span>
+              </td>
+              <!-- Actions -->
+              <td class="py-3.5 px-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <NuxtLink :to="activeMode === 'omr' ? `/dashboard/exams/${exam.id}?mode=omr` : `/dashboard/exams/${exam.id}`">
+                    <UButton size="xs" class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                      {{ activeMode === 'omr' ? 'Start Paper' : (getCompletionStatus(exam.id!) ? 'Retake' : 'Start Exam') }}
+                    </UButton>
+                  </NuxtLink>
+
+                  <NuxtLink v-if="activeMode === 'online' && getCompletionStatus(exam.id!)" :to="`/dashboard/results/${getCompletionStatus(exam.id!)!.id}`">
+                    <UButton 
+                      variant="outline"
+                      size="xs"
+                      class="border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-overlay)] font-bold px-2 py-1.5 rounded-lg cursor-pointer"
+                    >
+                      Review
+                    </UButton>
+                  </NuxtLink>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useStorage } from '@vueuse/core'
 import { examDataUtils } from '~/utils/exam-data'
 import { useAnalyticsStore } from '~/stores/analytics'
 import type { Exam } from '~/types/exam'
@@ -189,6 +280,9 @@ const loading = ref(true)
 const exams = ref<Partial<Exam>[]>([])
 const activeFilter = ref<'ALL' | 'FE' | 'IP'>('ALL')
 const activeMode = ref<'online' | 'omr'>('online')
+
+// Persistent view mode saved in localStorage
+const viewMode = useStorage<'card' | 'table'>('philnits_exams_view_mode', 'card')
 
 const analyticsStore = useAnalyticsStore()
 

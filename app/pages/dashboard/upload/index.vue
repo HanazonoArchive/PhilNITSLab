@@ -3,57 +3,61 @@
     <!-- Header -->
     <div>
       <h1 class="text-xl font-bold text-[var(--text-primary)]">OMR Answer Sheet Grading</h1>
-      <p class="text-[var(--text-secondary)] text-sm">Upload a photo of your printed OMR bubble sheet for instant automatic grading.</p>
+      <p class="text-[var(--text-secondary)] text-sm">Upload a photo of your printed OMR answer sheet to grade it instantly.</p>
     </div>
 
-    <!-- OMR Session / Exam Selection Card -->
-    <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] space-y-4">
-      <div class="space-y-1.5">
-        <label class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider block">1. Select Exam Target</label>
-        <div class="relative w-full">
-          <select 
-            v-model="selectedExamId" 
-            class="w-full bg-[var(--surface-base)] border border-[var(--border)] rounded-lg px-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-colors duration-150 appearance-none cursor-pointer pr-10"
-          >
-            <option value="" disabled selected hidden>
-              Select an exam paper to grade...
-            </option>
-
-            <!-- Pending Paper Sessions Group -->
-            <optgroup v-if="pendingAttempts.length > 0" label="Pending Paper Sessions">
-              <option 
-                v-for="s in pendingAttempts" 
-                :key="s.id" 
-                :value="s.examId"
-                class="bg-[var(--surface-raised)] text-[var(--text-primary)] font-bold"
-              >
-                [Pending Session] {{ s.examType }} {{ s.year }} {{ s.season }} (Started {{ formatDate(s.completedAt) }})
+    <!-- Exam Select Dropdown (Hidden when results are shown) -->
+    <div v-if="!gradingResult" class="space-y-2">
+      <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] space-y-4 shadow-xs">
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-[var(--text-tertiary)] uppercase tracking-wider pl-1">
+            1. Select Practice Exam Target
+          </label>
+          <div class="relative w-full">
+            <select 
+              v-model="selectedExamId" 
+              class="w-full bg-[var(--surface-base)] border border-[var(--border)] rounded-lg px-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-colors duration-150 appearance-none cursor-pointer pr-10"
+            >
+              <option value="" disabled selected hidden>
+                Select an exam paper to grade...
               </option>
-            </optgroup>
 
-            <!-- All Available Exams Group -->
-            <optgroup label="All Practice Exams">
-              <option 
-                v-for="exam in availableExams" 
-                :key="exam.id" 
-                :value="exam.id"
-                class="bg-[var(--surface-raised)] text-[var(--text-primary)]"
-              >
-                {{ exam.title || `${exam.examType} ${exam.year} ${exam.season}` }} (ID: {{ exam.id }})
-              </option>
-            </optgroup>
-          </select>
-          
-          <!-- Custom Chevron Arrow -->
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-secondary)]">
-            <UIcon name="i-heroicons-chevron-down" class="w-4 h-4" />
+              <!-- Pending Paper Sessions Group -->
+              <optgroup v-if="pendingAttempts.length > 0" label="Active Session Attempts">
+                <option 
+                  v-for="s in pendingAttempts" 
+                  :key="s.id" 
+                  :value="s.examId"
+                  class="bg-[var(--surface-raised)] text-[var(--text-primary)] font-bold animate-pulse"
+                >
+                  Active Attempt: {{ s.examType }} Exam ({{ s.season }} {{ s.year }})
+                </option>
+              </optgroup>
+
+              <!-- All Available Exams Group -->
+              <optgroup label="Available Practice Exams">
+                <option 
+                  v-for="exam in availableExams" 
+                  :key="exam.id" 
+                  :value="exam.id"
+                  class="bg-[var(--surface-raised)] text-[var(--text-primary)]"
+                >
+                  {{ exam.title || `${exam.examType} Exam, ${exam.season} ${exam.year}` }}
+                </option>
+              </optgroup>
+            </select>
+            
+            <!-- Custom Chevron Arrow -->
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-secondary)]">
+              <UIcon name="i-heroicons-chevron-down" class="w-4 h-4" />
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Main Section: Upload Area or Processing/Preview -->
-    <div v-if="selectedExamId" class="space-y-6 animate-enter">
+    <div v-if="selectedExamId && !gradingResult" class="space-y-6 animate-enter">
       <!-- Upload area (if no file chosen yet) -->
       <div v-if="!selectedFile" class="space-y-3">
         <div class="text-xs font-bold text-[var(--text-tertiary)] uppercase tracking-wider pl-1">2. Upload Bubble Sheet Photo</div>
@@ -123,6 +127,33 @@
       </div>
     </div>
 
+    <!-- Graded Result Card (Prominently displayed at top when completed) -->
+    <div v-if="gradingResult && selectedExam" class="space-y-5 animate-enter">
+      <div class="bg-[var(--accent-muted)] border border-[var(--accent-border)] p-4 rounded-xl text-[var(--accent)] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <span class="flex items-center gap-2 font-bold">
+          <UIcon name="i-heroicons-camera" class="w-5 h-5 flex-shrink-0 animate-bounce" />
+          <span>OMR Scanning Complete (Accuracy Confidence: {{ Math.round(scanConfidence * 100) }}%)</span>
+        </span>
+        <div class="flex items-center gap-2">
+          <UButton 
+            size="xs" 
+            variant="outline"
+            class="border-[var(--accent-border)] text-[var(--accent)] hover:bg-[var(--accent-border)]/20 font-bold px-3 py-1.5 rounded-lg cursor-pointer transition duration-150"
+            @click="resetUploader"
+          >
+            Grade Another Sheet
+          </UButton>
+          <NuxtLink v-if="activeSubmissionId" :to="`/dashboard/results/${activeSubmissionId}`">
+            <UButton size="xs" class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer transition duration-150">
+              Review Answers
+            </UButton>
+          </NuxtLink>
+        </div>
+      </div>
+      
+      <ExamResults :result="gradingResult" :exam="selectedExam" />
+    </div>
+
     <!-- Instructions Callout (ALWAYS VISIBLE AT ALL TIMES) -->
     <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] space-y-4 shadow-xs">
       <div class="space-y-3">
@@ -149,23 +180,6 @@
         </NuxtLink>
       </div>
     </div>
-
-    <!-- Graded Result Card -->
-    <div v-if="gradingResult && selectedExam" class="space-y-5 pt-5 border-t border-[var(--border)] animate-enter">
-      <div class="bg-[var(--accent-muted)] border border-[var(--accent-border)] p-3.5 rounded-lg text-[var(--accent)] text-sm flex items-center justify-between">
-        <span class="flex items-center gap-2 font-bold">
-          <UIcon name="i-heroicons-camera" class="w-4.5 h-4.5 flex-shrink-0" />
-          <span>OMR Scanning Complete (Accuracy Confidence: {{ Math.round(scanConfidence * 100) }}%)</span>
-        </span>
-        <NuxtLink :to="`/dashboard/exams/${selectedExam.id}`">
-          <UButton size="xs" variant="ghost" class="text-[var(--accent)] font-bold cursor-pointer">
-            Review Questions
-          </UButton>
-        </NuxtLink>
-      </div>
-      
-      <ExamResults :result="gradingResult" :exam="selectedExam" />
-    </div>
     
     <!-- Error Alert Modal -->
     <ConfirmationModal
@@ -185,6 +199,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { examDataUtils } from '~/utils/exam-data'
 import { useAnalyticsStore } from '~/stores/analytics'
+import { useAuthStore } from '~/stores/auth'
 import type { Exam, ExamResult } from '~/types/exam'
 
 definePageMeta({
@@ -207,6 +222,7 @@ const gradingResult = ref<ExamResult | null>(null)
 const selectedExam = ref<Exam | null>(null)
 const scanConfidence = ref(0)
 const showErrorModal = ref(false)
+const activeSubmissionId = ref('')
 
 const pendingAttempts = computed(() => {
   return analyticsStore.pendingSubmissions
@@ -261,6 +277,7 @@ const submitForGrading = async () => {
   
   gradingInProgress.value = true
   gradingResult.value = null
+  activeSubmissionId.value = ''
   
   const formData = new FormData()
   formData.append('file', selectedFile.value)
@@ -279,13 +296,81 @@ const submitForGrading = async () => {
     selectedExam.value = fullExam
 
     if (data.result && fullExam) {
-      // Record completed submission into analytics store
-      await analyticsStore.recordSubmission(
-        fullExam,
-        data.answers,
-        data.result,
-        0
-      )
+      const authStore = useAuthStore()
+      const pendingAttempt = pendingAttempts.value.find(s => s.examId === selectedExamId.value)
+      let createdSubmissionId = ''
+
+      if (authStore.isAuthenticated && !authStore.isMock) {
+        try {
+          const supabase = useSupabaseClient()
+          const { data: { session } } = await supabase.auth.getSession()
+          const headers: Record<string, string> = {}
+          if (session?.access_token) {
+            headers.Authorization = `Bearer ${session.access_token}`
+          }
+
+          if (pendingAttempt) {
+            // Update existing pending session attempt (PUT)
+            await $fetch('/api/submissions', {
+              method: 'PUT',
+              headers,
+              body: {
+                submissionId: pendingAttempt.id,
+                score: data.result.score,
+                correctCount: data.result.correct,
+                wrongCount: data.result.wrong,
+                answers: data.answers,
+                topicBreakdown: data.result.topicBreakdown
+              }
+            })
+            createdSubmissionId = pendingAttempt.id
+          } else {
+            // Create a brand new submission (POST)
+            const res = await $fetch<any>('/api/submissions', {
+              method: 'POST',
+              headers,
+              body: {
+                examId: selectedExamId.value,
+                score: data.result.score,
+                correctCount: data.result.correct,
+                wrongCount: data.result.wrong,
+                totalQuestions: data.result.totalQuestions,
+                timeTaken: 300,
+                answers: data.answers,
+                topicBreakdown: data.result.topicBreakdown
+              }
+            })
+            if (res.success && res.data) {
+              createdSubmissionId = res.data.id
+            }
+          }
+        } catch (dbErr) {
+          console.error('Failed to persist OMR results to Supabase:', dbErr)
+        }
+      }
+
+      if (!createdSubmissionId) {
+        createdSubmissionId = pendingAttempt?.id || Math.random().toString(36).substring(7)
+      }
+
+      activeSubmissionId.value = createdSubmissionId
+
+      // Record completed submission locally (updates local reactive analytics store submissions array)
+      const finalSubmission = {
+        id: createdSubmissionId,
+        userId: authStore.user?.id || 'guest',
+        examId: fullExam.id,
+        examType: fullExam.examType,
+        year: fullExam.year,
+        season: fullExam.season,
+        answers: data.answers,
+        result: data.result,
+        completedAt: new Date().toISOString(),
+        timeTaken: 300
+      }
+
+      analyticsStore.submissions = analyticsStore.submissions.filter(s => !(s.examId === fullExam.id && (s.result.topicBreakdown as any)?.__status === 'pending_grading'))
+      analyticsStore.submissions.push(finalSubmission)
     }
   } catch (err) {
     console.error('OMR grading call failed:', err)

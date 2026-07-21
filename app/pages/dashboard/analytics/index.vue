@@ -104,7 +104,7 @@
               </span>
             </div>
 
-            <NuxtLink :to="`/dashboard/exams/${sub.examId}`">
+            <NuxtLink :to="`/dashboard/results/${sub.id}`">
               <UButton 
                 size="xs" 
                 variant="outline"

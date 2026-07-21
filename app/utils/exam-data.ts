@@ -28,7 +28,7 @@ export const examDataUtils = {
     let correct = 0
     const results: QuestionResult[] = answers.map((answer) => {
       // Find matching question
-      const question = questions.find(q => q.id === answer.questionId)
+      const question = questions.find(q => String(q.id) === String(answer.questionId))
       if (!question) {
         return {
           questionId: answer.questionId,
@@ -73,7 +73,7 @@ export const examDataUtils = {
       if (entry) {
         entry.total++
         
-        const res = results.find(r => r.questionId === q.id)
+        const res = results.find(r => String(r.questionId) === String(q.id))
         if (res && res.isCorrect) {
           entry.correct++
         }

@@ -7,9 +7,7 @@
         <span class="text-xs px-2.5 py-0.5 bg-[var(--accent-muted)] text-[var(--accent)] rounded-md font-bold border border-[var(--accent-border)]">
           {{ question.topic && question.topic !== 'General IT' ? question.topic : 'PhilNITS Exam' }}
         </span>
-        <span class="text-xs px-2.5 py-0.5 rounded-md font-bold" :class="difficultyClass">
-          {{ question.difficulty }}
-        </span>
+
         <span v-if="question.diagramType" class="text-xs px-2 py-0.5 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded-md font-semibold flex items-center gap-1">
           <UIcon name="i-heroicons-photo" class="w-3.5 h-3.5" />
           <span>{{ formatDiagramType(question.diagramType) }}</span>
@@ -140,27 +138,7 @@
       </div>
     </div>
 
-    <!-- Explanation & Concept Tags (revealed after submission) -->
-    <div 
-      v-if="disabled" 
-      class="mt-7 p-5 bg-[var(--surface-sunken)] rounded-lg border border-[var(--border-subtle)] animate-enter"
-    >
-      <div class="flex items-center gap-2 mb-2.5">
-        <UIcon name="i-heroicons-light-bulb" class="w-4.5 h-4.5 text-[var(--accent)] flex-shrink-0" />
-        <h4 class="text-sm font-semibold text-[var(--accent)] uppercase tracking-wide">Explanation & Rationale</h4>
-      </div>
-      <p class="text-sm text-[var(--text-secondary)] leading-relaxed mb-3.5" v-html="question.explanation"></p>
-      
-      <div v-if="question.conceptTags && question.conceptTags.length > 0" class="flex flex-wrap gap-1.5 border-t border-[var(--border-subtle)] pt-3">
-        <span 
-          v-for="tag in question.conceptTags" 
-          :key="tag" 
-          class="text-xs px-2 py-0.5 bg-[var(--surface-overlay)] text-[var(--text-tertiary)] border border-[var(--border)] rounded-md"
-        >
-          #{{ tag }}
-        </span>
-      </div>
-    </div>
+
 
     <!-- Diagram Scale Lightbox Modal -->
     <Teleport to="body">
@@ -290,18 +268,7 @@ const confidenceLevels = [
   { label: 'Know it', value: 5, icon: 'i-heroicons-shield-check', activeClass: 'bg-emerald-600 text-white border-emerald-700 font-bold shadow-sm ring-2 ring-emerald-500/20' }
 ]
 
-const difficultyClass = computed(() => {
-  switch (props.question.difficulty) {
-    case 'Easy':
-      return 'bg-[var(--success-muted)] text-[var(--success)] border border-[var(--success-border)]'
-    case 'Medium':
-      return 'bg-[var(--warning-muted)] text-[var(--warning)] border border-[var(--warning-border)]'
-    case 'Hard':
-      return 'bg-[var(--error-muted)] text-[var(--error)] border border-[var(--error-border)]'
-    default:
-      return 'bg-[var(--surface-overlay)] text-[var(--text-tertiary)] border border-[var(--border)]'
-  }
-})
+
 
 const selectOption = (optionId: string) => {
   if (!props.disabled) {

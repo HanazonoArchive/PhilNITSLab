@@ -68,7 +68,20 @@ export default defineEventHandler(async (event) => {
         }
       })
 
-    return examsMetadata
+    const getSeasonWeight = (season: string) => {
+      const s = String(season).toLowerCase()
+      if (s.includes('october') || s.includes('autumn') || s.includes('fall')) return 2
+      return 1
+    }
+
+    const sortedExams = examsMetadata.sort((a, b) => {
+      if (b.year !== a.year) {
+        return Number(b.year) - Number(a.year)
+      }
+      return getSeasonWeight(b.season) - getSeasonWeight(a.season)
+    })
+
+    return sortedExams
   } catch (err) {
     console.error(err)
     throw createError({
