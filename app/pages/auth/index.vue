@@ -7,7 +7,7 @@
       </div>
       <h1 class="text-xl font-bold text-[var(--text-primary)]">Access PhilNITS Lab</h1>
       <p class="text-xs text-[var(--text-secondary)] max-w-xs mx-auto leading-relaxed">
-        Log in to track mock results, save confidence metrics, and unlock full analytics dashboards.
+        Log in to track interactive scores, grade OMR paper bubble sheets, and unlock full performance analytics.
       </p>
     </div>
 
