@@ -102,5 +102,6 @@ const handleSignOut = () => {
 
 const executeSignOut = async () => {
   await signOut()
+  await navigateTo('/')
 }
 </script>
