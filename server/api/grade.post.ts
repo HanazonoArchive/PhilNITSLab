@@ -1,8 +1,6 @@
 import { defineEventHandler, readMultipartFormData, createError } from 'h3'
-import fs from 'fs'
-import path from 'path'
 import { gradeAnswerSheet } from '~~/server/utils/image-processor'
-import { normalizeExamData } from '~~/server/utils/exam-helper'
+import { getExamByIdFromRegistry } from '~~/server/utils/exam-registry'
 import { examDataUtils } from '~/utils/exam-data'
 import type { Exam, UserAnswer } from '~/types/exam'
 
@@ -51,43 +49,12 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-function getExamsDir(): string {
-  const candidates = [
-    path.resolve(process.cwd(), 'data/exams'),
-    path.resolve(process.cwd(), 'public/data/exams'),
-    path.resolve(__dirname, '../../data/exams'),
-    path.resolve(__dirname, '../../../data/exams'),
-    '/var/task/data/exams',
-    '/opt/build/repo/data/exams'
-  ]
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return candidate
-    }
-  }
-  return path.resolve(process.cwd(), 'data/exams')
-}
-
-  // 1. Resolve exam and questions with normalization
-  const examsDir = getExamsDir()
-  const filePath = path.join(examsDir, `${examId}.json`)
-  
-  if (!fs.existsSync(filePath)) {
+  // 1. Resolve exam and questions from in-memory registry
+  const exam = getExamByIdFromRegistry(examId)
+  if (!exam) {
     throw createError({
       statusCode: 404,
       statusMessage: `Target exam ${examId} not found for grading`
-    })
-  }
-
-  let exam: Exam
-  try {
-    const fileData = fs.readFileSync(filePath, 'utf-8')
-    const raw = JSON.parse(fileData)
-    exam = normalizeExamData(raw, examId)
-  } catch (err) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Failed to read exam answer key'
     })
   }
 
