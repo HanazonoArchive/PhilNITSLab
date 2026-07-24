@@ -1,6 +1,7 @@
 [build]
   command = "npm run build"
-  publish = ".netlify/publish"
+  publish = ".output/public"
 
 [build.environment]
   NODE_VERSION = "20"
+
