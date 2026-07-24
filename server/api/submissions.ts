@@ -29,8 +29,8 @@ export default defineEventHandler(async (event) => {
     // Quiet catch fallback to mock mode
   }
 
-  // If user is not authenticated and Supabase is active
-  if (client && (!user || !user.id || user.id === 'undefined')) {
+  // If user is not authenticated, return empty list for GET instead of throwing 401 console error
+  if (!user || !user.id || user.id === 'undefined') {
     if (method === 'GET') {
       return []
     }
