@@ -29,8 +29,11 @@ export default defineEventHandler(async (event) => {
     // Quiet catch fallback to mock mode
   }
 
-  // If user is not authenticated and Supabase is active, throw 401
+  // If user is not authenticated and Supabase is active
   if (client && (!user || !user.id || user.id === 'undefined')) {
+    if (method === 'GET') {
+      return []
+    }
     throw createError({
       statusCode: 401,
       statusMessage: 'Unauthorized. Please sign in.'

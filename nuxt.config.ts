@@ -36,6 +36,10 @@ export default defineNuxtConfig({
     '@vueuse/nuxt'
   ],
 
+  image: {
+    domains: ['avatars.githubusercontent.com', 'githubusercontent.com']
+  },
+
   css: ['~/assets/css/main.css'],
 
   components: [
