@@ -13,6 +13,9 @@ import ip2014s from '~~/data/exams/IP-2014S-April.json'
 import ip2025a from '~~/data/exams/IP-2025A-October.json'
 import ip2014oct from '~~/data/exams/IP-2014Oct-October.json'
 import ip2015a from '~~/data/exams/IP-2015A-October.json'
+import ip2016a from '~~/data/exams/IP-2016A-October.json'
+import ip2016s from '~~/data/exams/IP-2016S-April.json'
+import ip2017a from '~~/data/exams/IP-2017A-October.json'
 
 const RAW_EXAMS: Record<string, any> = {
   'IP-2010A-October': ip2010a,
@@ -26,7 +29,10 @@ const RAW_EXAMS: Record<string, any> = {
   'IP-2014S-April': ip2014s,
   'IP-2025A-October': ip2025a,
   'IP-2014Oct-October': ip2014oct,
-  'IP-2015A-October': ip2015a
+  'IP-2015A-October': ip2015a,
+  'IP-2016A-October': ip2016a,
+  'IP-2016S-April': ip2016s,
+  'IP-2017A-October': ip2017a
 }
 
 export function getExamByIdFromRegistry(examId: string): Exam | null {
