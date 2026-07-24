@@ -398,12 +398,12 @@ onMounted(async () => {
     await analyticsStore.fetchSubmissions()
 
     // Restore persistent states on client side to avoid hydration mismatch
-    const savedViewMode = localStorage.getItem('philnits_exams_view_mode')
+    const savedViewMode = safeLocalStorage.getItem('philnits_exams_view_mode')
     if (savedViewMode === 'card' || savedViewMode === 'table') {
       viewMode.value = savedViewMode
     }
     
-    const savedActiveMode = localStorage.getItem('philnits_exams_active_mode')
+    const savedActiveMode = safeLocalStorage.getItem('philnits_exams_active_mode')
     if (savedActiveMode === 'online' || savedActiveMode === 'omr') {
       activeMode.value = savedActiveMode
     }
@@ -416,12 +416,12 @@ onMounted(async () => {
 
 const changeViewMode = (mode: 'card' | 'table') => {
   viewMode.value = mode
-  localStorage.setItem('philnits_exams_view_mode', mode)
+  safeLocalStorage.setItem('philnits_exams_view_mode', mode)
 }
 
 const changeActiveMode = (mode: 'online' | 'omr') => {
   activeMode.value = mode
-  localStorage.setItem('philnits_exams_active_mode', mode)
+  safeLocalStorage.setItem('philnits_exams_active_mode', mode)
 }
 
 const filteredExams = computed(() => {

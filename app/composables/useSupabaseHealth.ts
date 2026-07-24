@@ -41,7 +41,7 @@ export const useSupabaseHealth = () => {
 
     // Cooldown check (don't ping more than once every 4 minutes unless forced or status is idle)
     const LAST_PING_KEY = 'philnits_supabase_last_ping'
-    const lastPingStr = localStorage.getItem(LAST_PING_KEY)
+    const lastPingStr = safeLocalStorage.getItem(LAST_PING_KEY)
     if (!force && lastPingStr && health.value.status === 'healthy') {
       const elapsed = Date.now() - parseInt(lastPingStr, 10)
       if (elapsed < 4 * 60 * 1000) {
@@ -94,7 +94,7 @@ export const useSupabaseHealth = () => {
         error: errorMessage
       }
     } finally {
-      localStorage.setItem(LAST_PING_KEY, Date.now().toString())
+      safeLocalStorage.setItem(LAST_PING_KEY, Date.now().toString())
     }
   }
 

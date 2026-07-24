@@ -48,10 +48,14 @@ export const useAuthStore = defineStore('auth', {
                           
       if (!hasSupabase) {
         console.warn('Supabase configuration missing or invalid. Falling back to local mock mode.')
-        const storedMockUser = localStorage.getItem('philnits_mock_user')
+        const storedMockUser = safeLocalStorage.getItem('philnits_mock_user')
         if (storedMockUser) {
-          this.user = JSON.parse(storedMockUser)
-          this.isMock = true
+          try {
+            this.user = JSON.parse(storedMockUser)
+            this.isMock = true
+          } catch {
+            safeLocalStorage.removeItem('philnits_mock_user')
+          }
         }
         this.loading = false
         this.initialized = true
@@ -67,10 +71,14 @@ export const useAuthStore = defineStore('auth', {
       } catch (err) {
         console.error('Failed to init Supabase session:', err)
         // Check for mock session as fallback
-        const storedMockUser = localStorage.getItem('philnits_mock_user')
+        const storedMockUser = safeLocalStorage.getItem('philnits_mock_user')
         if (storedMockUser) {
-          this.user = JSON.parse(storedMockUser)
-          this.isMock = true
+          try {
+            this.user = JSON.parse(storedMockUser)
+            this.isMock = true
+          } catch {
+            safeLocalStorage.removeItem('philnits_mock_user')
+          }
         }
       } finally {
         this.loading = false
@@ -93,7 +101,7 @@ export const useAuthStore = defineStore('auth', {
         const { error } = await useSupabaseClient().auth.signInWithOAuth({
           provider: 'github',
           options: {
-            redirectTo: `${window.location.origin}/auth/callback`
+            redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : '/auth/callback'
           }
         })
         if (error) throw error
@@ -115,7 +123,7 @@ export const useAuthStore = defineStore('auth', {
       
       this.user = mockUser
       this.isMock = true
-      localStorage.setItem('philnits_mock_user', JSON.stringify(mockUser))
+      safeLocalStorage.setItem('philnits_mock_user', JSON.stringify(mockUser))
       navigateTo('/dashboard')
     },
     
@@ -131,7 +139,7 @@ export const useAuthStore = defineStore('auth', {
         this.user = null
         this.session = null
         this.isMock = false
-        localStorage.removeItem('philnits_mock_user')
+        safeLocalStorage.removeItem('philnits_mock_user')
         this.loading = false
         navigateTo('/')
       }
