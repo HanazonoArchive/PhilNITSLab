@@ -37,8 +37,7 @@ export default defineNuxtConfig({
   ],
 
   image: {
-    provider: 'ipx',
-    domains: ['avatars.githubusercontent.com', 'githubusercontent.com']
+    provider: 'none'
   },
 
   css: ['~/assets/css/main.css'],
