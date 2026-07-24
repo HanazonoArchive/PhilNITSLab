@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-const siteUrl = useRuntimeConfig().public.siteUrl || 'https://philnitslab.netlify.app'
+const siteUrl = useRuntimeConfig().public.siteUrl || 'https://philnitslab.vercel.app'
 
 useSeoMeta({
   title: 'About PhilNITS FE & IP Certification Examinations - PhilNITS Lab',

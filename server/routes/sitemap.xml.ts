@@ -1,6 +1,6 @@
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig(event)
-  const siteUrl = (config.public.siteUrl as string) || 'https://philnitslab.netlify.app'
+  const siteUrl = (config.public.siteUrl as string) || 'https://philnitslab.vercel.app'
   const currentDate = new Date().toISOString().split('T')[0]
 
   const routes = [

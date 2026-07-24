@@ -152,7 +152,7 @@
 <script setup lang="ts">
 import { useAuth } from '~/composables/useAuth'
 
-const siteUrl = useRuntimeConfig().public.siteUrl || 'https://philnitslab.netlify.app'
+const siteUrl = useRuntimeConfig().public.siteUrl || 'https://philnitslab.vercel.app'
 
 useSeoMeta({
   title: 'PhilNITS Lab - FE & IP Exam Reviewer & OMR Grading Portal',

@@ -23,6 +23,7 @@ web_modules/
 .output/
 dist/
 .netlify/
+.vercel/
 
 # Local data / caches
 .data/

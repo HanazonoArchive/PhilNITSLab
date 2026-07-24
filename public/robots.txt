@@ -7,4 +7,4 @@ Disallow: /api/
 Disallow: /auth/
 
 # Sitemap location
-Sitemap: https://philnitslab.netlify.app/sitemap.xml
+Sitemap: https://philnitslab.vercel.app/sitemap.xml
