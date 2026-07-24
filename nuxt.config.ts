@@ -46,7 +46,9 @@ export default defineNuxtConfig({
   ],
 
   supabase: {
-    redirect: false
+    redirect: false,
+    url: process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || 'https://irzilwmxunkcnajslbsi.supabase.co',
+    key: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyemlsd214dW5rY25hanNsYnNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1NTE5NzIsImV4cCI6MjEwMDEyNzk3Mn0.4VIHe2L7TIBGAehqoKjrBPxSjFGlg4S0tXHvV5djzIA'
   },
 
   runtimeConfig: {
