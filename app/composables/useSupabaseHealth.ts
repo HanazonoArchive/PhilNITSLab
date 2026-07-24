@@ -61,8 +61,7 @@ export const useSupabaseHealth = () => {
       const response = await window.fetch(`${cleanUrl}/rest/v1/`, {
         method: 'GET',
         headers: {
-          'apikey': key,
-          'Authorization': `Bearer ${key}`
+          'apikey': key
         }
       })
 
