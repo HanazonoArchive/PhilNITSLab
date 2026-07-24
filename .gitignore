@@ -21,6 +21,8 @@ web_modules/
 # Nuxt dev/build outputs
 .nuxt/
 .output/
+dist/
+.netlify/
 
 # Local data / caches
 .data/
