@@ -1,16 +1,28 @@
 import { normalizeExamData } from './exam-helper'
 import type { Exam } from '~/types/exam'
 
-// Automatically discover and bundle ALL exam JSON files in data/exams/ at build time
-const modules = import.meta.glob<any>('~~/data/exams/*.json', { eager: true, import: 'default' })
+import ip2010a from '~~/data/exams/IP-2010A-October.json'
+import ip2010s from '~~/data/exams/IP-2010S-April.json'
+import ip2011a from '~~/data/exams/IP-2011A-October.json'
+import ip2011s from '~~/data/exams/IP-2011S-Spring.json'
+import ip2012oct from '~~/data/exams/IP-2012Oct-October.json'
+import ip2012s from '~~/data/exams/IP-2012S-April.json'
+import ip2013a from '~~/data/exams/IP-2013A-October.json'
+import ip2013apr from '~~/data/exams/IP-2013Apr-April.json'
+import ip2014s from '~~/data/exams/IP-2014S-April.json'
+import ip2025a from '~~/data/exams/IP-2025A-October.json'
 
-const RAW_EXAMS: Record<string, any> = {}
-
-for (const pathKey in modules) {
-  const fileName = pathKey.split('/').pop()?.replace('.json', '')
-  if (fileName && modules[pathKey]) {
-    RAW_EXAMS[fileName] = modules[pathKey]
-  }
+const RAW_EXAMS: Record<string, any> = {
+  'IP-2010A-October': ip2010a,
+  'IP-2010S-April': ip2010s,
+  'IP-2011A-October': ip2011a,
+  'IP-2011S-Spring': ip2011s,
+  'IP-2012Oct-October': ip2012oct,
+  'IP-2012S-April': ip2012s,
+  'IP-2013A-October': ip2013a,
+  'IP-2013Apr-April': ip2013apr,
+  'IP-2014S-April': ip2014s,
+  'IP-2025A-October': ip2025a
 }
 
 export function getExamByIdFromRegistry(examId: string): Exam | null {
