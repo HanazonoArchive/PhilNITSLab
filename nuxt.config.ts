@@ -22,7 +22,7 @@ export default defineNuxtConfig({
         { name: 'keywords', content: 'PhilNITS, PhilNITS reviewer, FE exam, IP exam, Fundamental Information Technology Engineer, IT Passport, OMR grading, OMR bubble sheet, exam practice, IT certification Philippines' },
         { name: 'robots', content: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' },
         { name: 'author', content: 'PhilNITS Lab' },
-        { name: 'google-site-verification', content: 'google15d68d3682d45999' },
+        { name: 'google-site-verification', content: 'googlef54d3799165d396c' },
 
         // OpenGraph
         { property: 'og:site_name', content: 'PhilNITS Lab' },
