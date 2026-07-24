@@ -87,8 +87,14 @@
 </template>
 
 <script setup lang="ts">
-useHead({
-  title: 'About - PhilNITS Lab'
+const siteUrl = useRuntimeConfig().public.siteUrl || 'https://philnitslab.netlify.app'
+
+useSeoMeta({
+  title: 'About PhilNITS FE & IP Certification Examinations - PhilNITS Lab',
+  description: 'Learn about the Philippine National IT Standards (PhilNITS) Fundamental Engineer (FE) and Information Processing (IP) certification exams and OMR preparation tools.',
+  ogTitle: 'About PhilNITS FE & IP Certification Examinations - PhilNITS Lab',
+  ogDescription: 'Learn about the Philippine National IT Standards (PhilNITS) Fundamental Engineer (FE) and Information Processing (IP) certification exams and OMR preparation tools.',
+  ogUrl: `${siteUrl}/about`
 })
 
 definePageMeta({

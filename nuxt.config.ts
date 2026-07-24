@@ -6,12 +6,35 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'PhilNITS Lab - Premium Exam Prep Portal',
+      title: 'PhilNITS Lab - FE & IP Exam Reviewer & OMR Grading Portal',
+      titleTemplate: '%s',
+      htmlAttrs: {
+        lang: 'en'
+      },
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }
+        { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' },
+        { rel: 'canonical', href: process.env.NUXT_PUBLIC_SITE_URL || 'https://philnitslab.netlify.app' }
       ],
       meta: [
-        { name: 'description', content: 'Comprehensive exam preparation platform with automatic OMR sheet grading and calibration analysis.' }
+        { name: 'charset', content: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'description', content: 'Practice with official PhilNITS FE & IP exam papers, mark interactive answer sheets online, and grade printed OMR bubble sheets instantly.' },
+        { name: 'keywords', content: 'PhilNITS, PhilNITS reviewer, FE exam, IP exam, Fundamental Information Technology Engineer, IT Passport, OMR grading, OMR bubble sheet, exam practice, IT certification Philippines' },
+        { name: 'robots', content: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' },
+        { name: 'author', content: 'PhilNITS Lab' },
+
+        // OpenGraph
+        { property: 'og:site_name', content: 'PhilNITS Lab' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:title', content: 'PhilNITS Lab - FE & IP Exam Reviewer & OMR Grading Portal' },
+        { property: 'og:description', content: 'Practice with official PhilNITS FE & IP exam papers, mark interactive answer sheets online, and grade printed OMR bubble sheets instantly.' },
+        { property: 'og:url', content: process.env.NUXT_PUBLIC_SITE_URL || 'https://philnitslab.netlify.app' },
+        { property: 'og:image', content: `${process.env.NUXT_PUBLIC_SITE_URL || 'https://philnitslab.netlify.app'}/logo.svg` },
+
+        // Twitter Card
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: 'PhilNITS Lab - FE & IP Exam Reviewer' },
+        { name: 'twitter:description', content: 'Practice with official PhilNITS FE & IP exam papers and grade printed OMR bubble sheets instantly.' }
       ]
     }
   },

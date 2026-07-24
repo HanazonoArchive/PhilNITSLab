@@ -152,8 +152,49 @@
 <script setup lang="ts">
 import { useAuth } from '~/composables/useAuth'
 
+const siteUrl = useRuntimeConfig().public.siteUrl || 'https://philnitslab.netlify.app'
+
+useSeoMeta({
+  title: 'PhilNITS Lab - FE & IP Exam Reviewer & OMR Grading Portal',
+  description: 'Practice with official PhilNITS FE & IP exam papers, mark interactive answer sheets online, and grade printed OMR bubble sheets instantly.',
+  ogTitle: 'PhilNITS Lab - FE & IP Exam Reviewer & OMR Grading Portal',
+  ogDescription: 'Practice with official PhilNITS FE & IP exam papers, mark interactive answer sheets online, and grade printed OMR bubble sheets instantly.',
+  ogImage: `${siteUrl}/logo.svg`,
+  ogUrl: siteUrl,
+  twitterCard: 'summary_large_image'
+})
+
 useHead({
-  title: 'PhilNITS Lab - Official Exam Prep & OMR Grading'
+  script: [
+    {
+      type: 'application/ld+json' as any,
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            '@id': `${siteUrl}/#website`,
+            'url': siteUrl,
+            'name': 'PhilNITS Lab',
+            'description': 'Comprehensive exam preparation platform for PhilNITS FE and IP certification exams with automatic OMR sheet grading.',
+            'publisher': {
+              '@type': 'Organization',
+              'name': 'PhilNITS Lab',
+              'logo': `${siteUrl}/logo.svg`
+            }
+          },
+          {
+            '@type': 'EducationalOrganization',
+            '@id': `${siteUrl}/#organization`,
+            'name': 'PhilNITS Lab',
+            'url': siteUrl,
+            'logo': `${siteUrl}/logo.svg`,
+            'description': 'Online review portal and interactive practice platform for PhilNITS certification exams.'
+          }
+        ]
+      })
+    }
+  ]
 })
 
 definePageMeta({

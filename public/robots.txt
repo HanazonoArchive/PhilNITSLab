@@ -1,2 +1,10 @@
-User-Agent: *
-Disallow:
+User-agent: *
+Allow: /
+
+# Private & User Specific Routes
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /auth/
+
+# Sitemap location
+Sitemap: https://philnitslab.netlify.app/sitemap.xml
