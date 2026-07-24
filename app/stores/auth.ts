@@ -36,11 +36,15 @@ export const useAuthStore = defineStore('auth', {
       this.loading = true
       const config = useRuntimeConfig()
       
-      // If Supabase keys are not set up or are placeholder values, default to mock mode
-      const hasSupabase = config.public.supabaseUrl && 
-                          config.public.supabaseUrl !== 'https://placeholder-url.supabase.co' &&
-                          config.public.supabaseAnonKey &&
-                          config.public.supabaseAnonKey !== 'placeholder-anon-key'
+      const url = config.public.supabaseUrl || (config.public as any).supabase?.url
+      const key = config.public.supabaseAnonKey || (config.public as any).supabase?.key
+
+      const hasSupabase = Boolean(
+        url && 
+        url !== 'https://placeholder-url.supabase.co' &&
+        key && 
+        key !== 'placeholder-anon-key'
+      )
                           
       if (!hasSupabase) {
         console.warn('Supabase configuration missing or invalid. Falling back to local mock mode.')
