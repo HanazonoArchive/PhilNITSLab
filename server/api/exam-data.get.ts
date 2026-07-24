@@ -111,10 +111,7 @@ export default defineEventHandler(async (event) => {
 
     return sortedExams
   } catch (err) {
-    console.error(err)
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Error scanning exam database'
-    })
+    console.error('Error scanning exams directory:', err)
+    return []
   }
 })
