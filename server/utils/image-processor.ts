@@ -1,5 +1,3 @@
-import sharp from 'sharp'
-
 interface BubbleMeasurement {
   option: string
   darkness: number // higher means darker (filled)
@@ -63,8 +61,9 @@ export async function gradeAnswerSheet(
   totalQuestions: number = 100
 ): Promise<{ answers: string[]; confidences: number[]; confidence: number }> {
   try {
+    const sharpModule = await import('sharp').then(m => m.default || m)
     // 1. Normalize source image to standard scanning resolution (800x1000 max) using Sharp C++ pipeline
-    const { data: grayData, info } = await sharp(imageBuffer)
+    const { data: grayData, info } = await sharpModule(imageBuffer)
       .resize(800, 1000, { fit: 'inside', withoutEnlargement: true })
       .greyscale()
       .raw()
