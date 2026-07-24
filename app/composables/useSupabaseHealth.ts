@@ -56,32 +56,42 @@ export const useSupabaseHealth = () => {
     const startTime = Date.now()
 
     try {
-      // Direct REST API ping to Supabase endpoint (works for both guests and authenticated users)
+      // Supabase Auth Health check endpoint (returns 200 OK with anon key)
       const cleanUrl = url.replace(/\/+$/, '')
-      const response = await window.fetch(`${cleanUrl}/rest/v1/`, {
-        method: 'GET',
-        headers: {
-          'apikey': key
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 6000)
+
+      try {
+        const response = await window.fetch(`${cleanUrl}/auth/v1/health`, {
+          method: 'GET',
+          headers: {
+            'apikey': key
+          },
+          signal: controller.signal
+        })
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`)
         }
-      })
 
-      if (!response.ok && response.status !== 401 && response.status !== 403) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`)
-      }
-
-      health.value = {
-        status: 'healthy',
-        latencyMs: Date.now() - startTime,
-        lastChecked: new Date().toLocaleTimeString(),
-        error: null
+        health.value = {
+          status: 'healthy',
+          latencyMs: Date.now() - startTime,
+          lastChecked: new Date().toLocaleTimeString(),
+          error: null
+        }
+      } finally {
+        clearTimeout(timeoutId)
       }
     } catch (err: any) {
-      console.warn('Supabase health ping failed:', err?.message || err)
+      const isAbort = err?.name === 'AbortError'
+      const errorMessage = isAbort ? 'Connection timed out' : (err?.message || 'Connection failed')
+      console.warn('Supabase health ping failed:', errorMessage)
       health.value = {
         status: 'unreachable',
         latencyMs: null,
         lastChecked: new Date().toLocaleTimeString(),
-        error: err?.message || 'Connection failed'
+        error: errorMessage
       }
     } finally {
       localStorage.setItem(LAST_PING_KEY, Date.now().toString())

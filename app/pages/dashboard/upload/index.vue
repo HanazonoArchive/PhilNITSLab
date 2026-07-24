@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 max-w-4xl mx-auto">
+  <div class="space-y-6 animate-enter max-w-6xl mx-auto">
     <!-- Header -->
     <div>
       <h1 class="text-xl font-bold text-[var(--text-primary)]">OMR Answer Sheet Grading</h1>

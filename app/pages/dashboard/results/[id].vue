@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 max-w-4xl mx-auto">
+  <div class="space-y-6 animate-enter max-w-6xl mx-auto">
     <!-- Header -->
     <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
       <div>

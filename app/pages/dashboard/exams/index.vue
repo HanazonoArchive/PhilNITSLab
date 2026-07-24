@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6 animate-enter max-w-6xl mx-auto">
     <!-- Header -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
@@ -13,21 +13,21 @@
           <button 
             @click="activeFilter = 'ALL'"
             class="px-4 py-1.5 min-w-[70px] rounded-md text-xs font-semibold transition cursor-pointer text-center"
-            :class="activeFilter === 'ALL' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+            :class="activeFilter === 'ALL' ? 'bg-[var(--accent)] text-white font-bold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
           >
             All
           </button>
           <button 
             @click="activeFilter = 'FE'"
             class="px-4 py-1.5 min-w-[70px] rounded-md text-xs font-semibold transition cursor-pointer text-center"
-            :class="activeFilter === 'FE' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+            :class="activeFilter === 'FE' ? 'bg-sky-600 text-white font-bold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
           >
             FE
           </button>
           <button 
             @click="activeFilter = 'IP'"
             class="px-4 py-1.5 min-w-[70px] rounded-md text-xs font-semibold transition cursor-pointer text-center"
-            :class="activeFilter === 'IP' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+            :class="activeFilter === 'IP' ? 'bg-purple-600 text-white font-bold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
           >
             IP
           </button>
@@ -55,24 +55,46 @@
       </div>
     </div>
 
-    <!-- Tab Mode Bar -->
-    <div class="border-b border-[var(--border)] flex gap-6 text-sm font-semibold">
-      <button 
-        @click="changeActiveMode('online')"
-        class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
-        :class="activeMode === 'online' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
-      >
-        <UIcon name="i-heroicons-computer-desktop" class="w-4 h-4" />
-        <span>Interactive Online Mode</span>
-      </button>
-      <button 
-        @click="changeActiveMode('omr')"
-        class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
-        :class="activeMode === 'omr' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
-      >
-        <UIcon name="i-heroicons-document-text" class="w-4 h-4" />
-        <span>OMR Paper Practice</span>
-      </button>
+    <!-- Tab Mode Bar & Search Input -->
+    <div class="border-b border-[var(--border)] flex flex-wrap sm:flex-nowrap justify-between items-center gap-4">
+      <!-- Tabs -->
+      <div class="flex gap-6 text-sm font-semibold">
+        <button 
+          @click="changeActiveMode('online')"
+          class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
+          :class="activeMode === 'online' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+        >
+          <UIcon name="i-heroicons-computer-desktop" class="w-4 h-4" />
+          <span>Interactive Online Mode</span>
+        </button>
+        <button 
+          @click="changeActiveMode('omr')"
+          class="pb-2.5 transition-colors cursor-pointer border-b-2 flex items-center gap-2"
+          :class="activeMode === 'omr' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
+        >
+          <UIcon name="i-heroicons-document-text" class="w-4 h-4" />
+          <span>OMR Paper Practice</span>
+        </button>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative pb-2.5 w-full sm:w-64">
+        <UIcon name="i-heroicons-magnifying-glass" class="w-4 h-4 absolute left-3 top-2 text-[var(--text-tertiary)] pointer-events-none" />
+        <input 
+          v-model="searchQuery"
+          type="text"
+          placeholder="Search exams by title, year..."
+          class="w-full bg-[var(--surface-raised)] border border-[var(--border)] rounded-lg pl-9 pr-8 py-1 text-xs text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+        />
+        <button 
+          v-if="searchQuery" 
+          @click="searchQuery = ''"
+          class="absolute right-2.5 top-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+          title="Clear search"
+        >
+          <UIcon name="i-heroicons-x-mark" class="w-3.5 h-3.5" />
+        </button>
+      </div>
     </div>
 
     <!-- OMR Mode Helper Banner -->
@@ -95,12 +117,26 @@
       <LoadingSpinner message="Scanning mock exam database..." />
     </div>
     
-    <div v-else-if="filteredExams.length === 0" class="py-14 text-center bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] max-w-lg mx-auto space-y-2">
-      <div class="w-12 h-12 rounded-2xl bg-[var(--surface-sunken)] text-[var(--text-tertiary)] flex items-center justify-center mx-auto border border-[var(--border-subtle)] mb-1">
-        <UIcon name="i-heroicons-inbox" class="w-6 h-6" />
+    <div v-else-if="filteredExams.length === 0" class="py-20 text-center flex flex-col items-center justify-center space-y-3 stagger-enter">
+      <div class="p-3 rounded-xl bg-[var(--surface-sunken)] text-[var(--text-tertiary)] flex items-center justify-center border border-[var(--border-subtle)]">
+        <UIcon name="i-heroicons-magnifying-glass" class="w-6 h-6" v-if="searchQuery" />
+        <UIcon name="i-heroicons-inbox" class="w-6 h-6" v-else />
       </div>
-      <h3 class="text-[var(--text-secondary)] font-bold text-sm">No exams found</h3>
-      <p class="text-xs text-[var(--text-tertiary)]">Please try modifying your search filter.</p>
+      <div class="max-w-md space-y-1">
+        <p class="font-bold text-base text-[var(--text-primary)]">
+          {{ searchQuery ? 'No matching exam papers found' : 'No exam papers available' }}
+        </p>
+        <p class="text-xs text-[var(--text-tertiary)]">
+          {{ searchQuery ? `No exams match "${searchQuery}". Try searching with a different keyword or year.` : 'Check back later for newly added PhilNITS exam papers.' }}
+        </p>
+      </div>
+      <button 
+        v-if="searchQuery" 
+        @click="searchQuery = ''"
+        class="btn-nuxt btn-nuxt-secondary text-xs px-3.5 py-1.5 font-semibold cursor-pointer mt-1"
+      >
+        Clear Search
+      </button>
     </div>
 
     <!-- Layout 1: Grid Card Style (Default) -->
@@ -114,7 +150,10 @@
           <!-- Metadata Tag -->
           <div class="flex justify-between items-start">
             <span 
-              class="px-2.5 py-1 rounded-md font-semibold text-xs tracking-wider uppercase border bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent-border)]"
+              class="px-2.5 py-1 rounded-md font-semibold text-xs tracking-wider uppercase border transition-colors"
+              :class="exam.examType === 'FE' 
+                ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30' 
+                : 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30'"
             >
               {{ exam.examType }} EXAM
             </span>
@@ -238,7 +277,12 @@
               </td>
               <!-- Type -->
               <td class="py-3.5 px-4">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[var(--accent-muted)] text-[var(--accent)] border border-[var(--accent-border)]">
+                <span 
+                  class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border transition-colors"
+                  :class="exam.examType === 'FE' 
+                    ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30' 
+                    : 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30'"
+                >
                   {{ exam.examType }} Exam
                 </span>
               </td>
@@ -341,6 +385,7 @@ useHead({
 
 const loading = ref(true)
 const exams = ref<Partial<Exam>[]>([])
+const searchQuery = ref('')
 const activeFilter = ref<'ALL' | 'FE' | 'IP'>('ALL')
 const activeMode = ref<'online' | 'omr'>('online')
 const viewMode = ref<'card' | 'table'>('card')
@@ -380,8 +425,26 @@ const changeActiveMode = (mode: 'online' | 'omr') => {
 }
 
 const filteredExams = computed(() => {
-  if (activeFilter.value === 'ALL') return exams.value
-  return exams.value.filter(e => e.examType === activeFilter.value)
+  let list = exams.value
+
+  if (activeFilter.value !== 'ALL') {
+    list = list.filter(e => e.examType === activeFilter.value)
+  }
+
+  if (searchQuery.value.trim()) {
+    const q = searchQuery.value.toLowerCase().trim()
+    list = list.filter(e => {
+      const title = (e.title || '').toLowerCase()
+      const year = String(e.year || '')
+      const season = (e.season || '').toLowerCase()
+      const examType = (e.examType || '').toLowerCase()
+      const id = (e.id || '').toLowerCase()
+
+      return title.includes(q) || year.includes(q) || season.includes(q) || examType.includes(q) || id.includes(q)
+    })
+  }
+
+  return list
 })
 
 const getCompletionStatus = (examId: string) => {

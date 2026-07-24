@@ -1,32 +1,31 @@
 <template>
-  <div class="space-y-7 animate-enter max-w-6xl mx-auto">
+  <div class="space-y-6 animate-enter max-w-6xl mx-auto">
     <!-- Top Greeting & Quick Action Hero Header -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[var(--surface-raised)] p-6 rounded-xl border border-[var(--border)] shadow-xs">
+    <div class="card-nuxt p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="space-y-1">
-        <h1 class="text-xl font-bold text-[var(--text-primary)]">
+        <h1 class="text-xl font-extrabold text-[var(--text-primary)]">
           Welcome back, <span class="text-[var(--accent)]">{{ userName }}</span>
         </h1>
-        <p class="text-[var(--text-secondary)] text-sm">PhilNITS IP & FE Exam Preparation Portal.</p>
+        <p class="text-[var(--text-secondary)] text-xs md:text-sm font-medium">PhilNITS IP & FE Exam Preparation Portal.</p>
       </div>
 
       <!-- Quick Action buttons -->
       <div class="flex flex-wrap gap-2.5">
         <NuxtLink to="/dashboard/exams">
-          <UButton 
-            icon="i-heroicons-document-text"
-            class="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold px-4 py-2.5 rounded-lg text-xs cursor-pointer shadow-xs"
+          <button 
+            class="btn-nuxt btn-nuxt-primary text-xs px-4 py-2.5 font-bold shadow-xs"
           >
-            Start Practice Exam
-          </UButton>
+            <UIcon name="i-heroicons-document-text" class="w-4 h-4" />
+            <span>Start Practice Exam</span>
+          </button>
         </NuxtLink>
         <NuxtLink to="/dashboard/upload">
-          <UButton 
-            variant="outline"
-            icon="i-heroicons-camera"
-            class="border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-overlay)] font-semibold px-4 py-2.5 rounded-lg text-xs cursor-pointer"
+          <button 
+            class="btn-nuxt btn-nuxt-secondary text-xs px-4 py-2.5 font-semibold"
           >
-            Upload OMR Sheet
-          </UButton>
+            <UIcon name="i-heroicons-camera" class="w-4 h-4" />
+            <span>Upload OMR Sheet</span>
+          </button>
         </NuxtLink>
       </div>
     </div>
@@ -39,21 +38,21 @@
     <template v-else>
       <!-- Key Statistics Widgets -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] shadow-xs">
-          <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider mb-1">Exams Completed</p>
-          <p class="text-2xl font-bold text-[var(--text-primary)] font-mono">{{ totalPapers }}</p>
+        <div class="card-nuxt p-5 space-y-1">
+          <p class="text-[10px] text-[var(--text-tertiary)] font-bold uppercase tracking-wider">Exams Completed</p>
+          <p class="text-2xl font-black text-[var(--text-primary)] font-mono">{{ totalPapers }}</p>
           <span class="text-xs text-[var(--accent)] font-semibold">PhilNITS IP & FE Attempts</span>
         </div>
 
-        <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] shadow-xs">
-          <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider mb-1">Total Questions Answered</p>
-          <p class="text-2xl font-bold text-[var(--text-primary)] font-mono">{{ totalQuestions }}</p>
+        <div class="card-nuxt p-5 space-y-1">
+          <p class="text-[10px] text-[var(--text-tertiary)] font-bold uppercase tracking-wider">Total Questions Answered</p>
+          <p class="text-2xl font-black text-[var(--text-primary)] font-mono">{{ totalQuestions }}</p>
           <span class="text-xs text-[var(--text-secondary)] font-medium">Practiced items</span>
         </div>
 
-        <div class="bg-[var(--surface-raised)] p-5 rounded-xl border border-[var(--border)] shadow-xs">
-          <p class="text-xs text-[var(--text-tertiary)] font-bold uppercase tracking-wider mb-1">Average Accuracy Score</p>
-          <p class="text-2xl font-bold font-mono" :class="averageScoreColor">
+        <div class="card-nuxt p-5 space-y-1">
+          <p class="text-[10px] text-[var(--text-tertiary)] font-bold uppercase tracking-wider">Average Accuracy Score</p>
+          <p class="text-2xl font-black font-mono" :class="averageScoreColor">
             {{ totalPapers === 0 ? '—' : Math.round(averageScore) + '%' }}
           </p>
           <span class="text-xs font-semibold" :class="totalPapers === 0 ? 'text-[var(--text-tertiary)]' : averageScore >= 60 ? 'text-[var(--success)]' : 'text-[var(--error)]'">
@@ -63,9 +62,9 @@
       </div>
 
       <!-- Recent Exam Attempts Table -->
-      <div class="bg-[var(--surface-raised)] rounded-xl border border-[var(--border)] overflow-hidden shadow-xs">
-        <div class="p-5 border-b border-[var(--border)] flex justify-between items-center bg-[var(--surface-sunken)]">
-          <h3 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+      <div class="card-nuxt overflow-hidden">
+        <div class="p-4 md:p-5 border-b border-[var(--border-subtle)] flex justify-between items-center bg-[var(--surface-sunken)]">
+          <h3 class="text-xs md:text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
             <UIcon name="i-heroicons-clock" class="w-4 h-4 text-[var(--accent)]" />
             <span>Recent Exam Activity</span>
           </h3>
@@ -75,11 +74,11 @@
           </NuxtLink>
         </div>
         
-        <div v-if="recentSubmissions.length === 0" class="p-12 text-center text-sm text-[var(--text-tertiary)] space-y-3">
+        <div v-if="recentSubmissions.length === 0" class="p-12 text-center text-xs md:text-sm text-[var(--text-tertiary)] space-y-3">
           <UIcon name="i-heroicons-document-text" class="w-10 h-10 mx-auto text-[var(--text-tertiary)]" />
           <p class="font-medium">No exam history recorded yet. Start your first practice exam to begin!</p>
           <NuxtLink to="/dashboard/exams" class="inline-block mt-2">
-            <UButton class="bg-[var(--accent)] text-white font-bold text-xs cursor-pointer">Browse Practice Papers</UButton>
+            <button class="btn-nuxt btn-nuxt-primary text-xs px-4 py-2 font-bold">Browse Practice Papers</button>
           </NuxtLink>
         </div>
 
@@ -91,11 +90,11 @@
           >
             <div class="space-y-0.5">
               <div class="flex items-center gap-2">
-                <span class="text-sm font-bold text-[var(--text-primary)]">
+                <span class="text-xs md:text-sm font-bold text-[var(--text-primary)]">
                   {{ sub.examType }} {{ sub.year }} {{ sub.season }}
                 </span>
               </div>
-              <p class="text-xs text-[var(--text-tertiary)]">
+              <p class="text-[11px] text-[var(--text-tertiary)]">
                 Completed on {{ formatDate(sub.completedAt) }} · Took {{ formatTime(sub.timeTaken) }}
               </p>
             </div>
@@ -112,12 +111,11 @@
                 </div>
 
                 <NuxtLink :to="`/dashboard/upload?id=${sub.id}`">
-                  <UButton 
-                    size="xs"
-                    class="bg-[var(--accent)] text-white font-bold rounded-lg cursor-pointer text-xs"
+                  <button 
+                    class="btn-nuxt btn-nuxt-primary text-xs px-3 py-1.5 font-bold"
                   >
                     Upload Photo
-                  </UButton>
+                  </button>
                 </NuxtLink>
               </template>
 
@@ -125,24 +123,22 @@
               <template v-else>
                 <div class="text-right">
                   <p 
-                    class="text-sm font-bold font-mono"
+                    class="text-xs md:text-sm font-bold font-mono"
                     :class="sub.result.score >= 60 ? 'text-[var(--success)]' : 'text-[var(--error)]'"
                   >
                     {{ Math.round(sub.result.score) }}%
                   </p>
-                  <p class="text-xs text-[var(--text-tertiary)] font-mono">
+                  <p class="text-[10px] text-[var(--text-tertiary)] font-mono">
                     {{ sub.result.correct }}/{{ sub.result.totalQuestions }} correct
                   </p>
                 </div>
 
                 <NuxtLink :to="`/dashboard/exams/${sub.examId}`">
-                  <UButton 
-                    size="xs"
-                    variant="outline"
-                    class="border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-primary)] rounded-lg cursor-pointer font-bold"
+                  <button 
+                    class="btn-nuxt btn-nuxt-secondary text-xs px-3 py-1.5 font-bold"
                   >
                     Review Exam
-                  </UButton>
+                  </button>
                 </NuxtLink>
               </template>
             </div>

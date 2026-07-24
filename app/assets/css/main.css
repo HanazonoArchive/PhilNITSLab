@@ -1,63 +1,59 @@
-/* PhilNITS Lab — Institutional Clarity Design System */
+/* PhilNITS Lab — Nuxt UI Inspired Institutional Clarity Design System */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --radius-3xl: 8px;
-  --radius-2xl: 6px;
-  --radius-xl: 5px;
-  --radius-lg: 4px;
-  --radius-md: 3px;
-  --radius-sm: 2px;
-  --radius-xs: 1px;
-  --radius: 3px;
+  --radius-3xl: 12px;
+  --radius-2xl: 10px;
+  --radius-xl: 8px;
+  --radius-lg: 6px;
+  --radius-md: 4px;
+  --radius-sm: 3px;
+  --radius-xs: 2px;
+  --radius: 6px;
 }
 
 @layer base {
+  /* LIGHT MODE VARIABLES */
   :root {
-    --ui-radius: 4px;
+    --ui-radius: 6px;
+    
     /* Surface scale — clean light slate & white palette */
     --surface-base: #f8fafc;
     --surface-raised: #ffffff;
-    --surface-overlay: #e2e8f0;
-    --surface-sunken: #f1f5f9;
+    --surface-overlay: #f1f5f9;
+    --surface-sunken: #f8fafc;
 
     /* Borders */
-    --border: #64748b;
-    --border-subtle: #94a3b8;
+    --border: #cbd5e1;
+    --border-subtle: #e2e8f0;
 
     /* Text hierarchy */
     --text-primary: #0f172a;
-    --text-secondary: #1e293b;
-    --text-tertiary: #475569;
+    --text-secondary: #334155;
+    --text-tertiary: #64748b;
     --text-inverse: #ffffff;
 
     /* Accent — vibrant institutional blue */
     --accent: #2563eb;
     --accent-hover: #1d4ed8;
+    --accent-active: #1e40af;
     --accent-muted: rgba(37, 99, 235, 0.08);
-    --accent-border: rgba(37, 99, 235, 0.3);
+    --accent-border: rgba(37, 99, 235, 0.25);
 
     /* Semantic feedback */
     --success: #059669;
-    --success-muted: rgba(5, 150, 105, 0.1);
-    --success-border: rgba(5, 150, 105, 0.35);
+    --success-muted: rgba(5, 150, 105, 0.08);
+    --success-border: rgba(5, 150, 105, 0.25);
     --error: #dc2626;
-    --error-muted: rgba(220, 38, 38, 0.1);
-    --error-border: rgba(220, 38, 38, 0.35);
+    --error-muted: rgba(220, 38, 38, 0.08);
+    --error-border: rgba(220, 38, 38, 0.25);
     --warning: #d97706;
-    --warning-muted: rgba(217, 119, 6, 0.1);
-    --warning-border: rgba(217, 119, 6, 0.35);
+    --warning-muted: rgba(217, 119, 6, 0.08);
+    --warning-border: rgba(217, 119, 6, 0.25);
 
-    /* Nuxt UI overrides */
-    --ui-primary: var(--accent);
-    --ui-primary-hover: var(--accent-hover);
-    --ui-background: var(--surface-base);
-    --ui-surface: var(--surface-raised);
-    --ui-text-primary: var(--text-primary);
-    --ui-text-secondary: var(--text-secondary);
-
+    /* Nuxt UI primary color scale */
     --color-primary-50: #eff6ff;
     --color-primary-100: #dbeafe;
     --color-primary-200: #bfdbfe;
@@ -70,12 +66,55 @@
     --color-primary-900: #1e3a8a;
   }
 
+  /* DARK MODE VARIABLES */
+  .dark {
+    /* Surface scale — sleek dark slate palette */
+    --surface-base: #090d16;
+    --surface-raised: #0f172a;
+    --surface-overlay: #1e293b;
+    --surface-sunken: #050811;
+
+    /* Borders */
+    --border: #334155;
+    --border-subtle: #1e293b;
+
+    /* Text hierarchy */
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-tertiary: #94a3b8;
+    --text-inverse: #0f172a;
+
+    /* Accent — vibrant institutional blue for dark mode */
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-active: #93c5fd;
+    --accent-muted: rgba(59, 130, 246, 0.15);
+    --accent-border: rgba(59, 130, 246, 0.35);
+
+    /* Semantic feedback */
+    --success: #10b981;
+    --success-muted: rgba(16, 185, 129, 0.15);
+    --success-border: rgba(16, 185, 129, 0.35);
+    --error: #ef4444;
+    --error-muted: rgba(239, 68, 68, 0.15);
+    --error-border: rgba(239, 68, 68, 0.35);
+    --warning: #f59e0b;
+    --warning-muted: rgba(245, 158, 11, 0.15);
+    --warning-border: rgba(245, 158, 11, 0.35);
+  }
+
   body {
     background-color: var(--surface-base);
     color: var(--text-primary);
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    scrollbar-gutter: stable;
+  }
+
+  main, .overflow-y-auto {
+    scrollbar-gutter: stable;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -84,34 +123,131 @@
     letter-spacing: -0.015em;
   }
 
-  /* Ensure primary buttons always display high-contrast white text */
-  .bg-\[var\(--accent\)\] {
-    color: #ffffff !important;
-  }
-
   input, select, textarea {
     color: var(--text-primary);
+    background-color: var(--surface-raised);
   }
+
+  /* Custom sleek scrollbar styles matching design system */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tertiary);
+  }
+}
+
+/* Nuxt UI Style Micro-Animations & Utilities */
+
+/* Smooth button micro-interactions */
+.btn-nuxt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-radius: var(--ui-radius);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  cursor: pointer;
+}
+
+.btn-nuxt:hover {
+  transform: translateY(-1px);
+}
+
+.btn-nuxt:active {
+  transform: translateY(0.5px) scale(0.98);
+}
+
+.btn-nuxt:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-base), 0 0 0 4px var(--accent);
+}
+
+/* Primary solid button */
+.btn-nuxt-primary {
+  background-color: var(--accent);
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.btn-nuxt-primary:hover {
+  background-color: var(--accent-hover);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+/* Secondary outline button */
+.btn-nuxt-secondary {
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.btn-nuxt-secondary:hover {
+  background-color: var(--surface-overlay);
+  border-color: var(--border-subtle);
+  color: var(--accent);
+}
+
+/* Soft accent button */
+.btn-nuxt-soft {
+  background-color: var(--accent-muted);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+.btn-nuxt-soft:hover {
+  background-color: var(--accent-border);
+}
+
+/* Card elevation & hover lift */
+.card-nuxt {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--ui-radius);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-nuxt:hover {
+  border-color: var(--border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.dark .card-nuxt:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 /* Scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: var(--surface-sunken);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
+  background: var(--border);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
 }
 
-/* Global page-enter animation — used once, not per-component */
+/* Global page-enter animation */
 @keyframes enter {
   from {
     opacity: 0;
@@ -124,25 +260,25 @@
 }
 
 .animate-enter {
-  animation: enter 0.35s ease-out both;
+  animation: enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Stagger children utility */
 .stagger-enter > * {
-  animation: enter 0.35s ease-out both;
+  animation: enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .stagger-enter > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-enter > *:nth-child(2) { animation-delay: 50ms; }
-.stagger-enter > *:nth-child(3) { animation-delay: 100ms; }
-.stagger-enter > *:nth-child(4) { animation-delay: 150ms; }
-.stagger-enter > *:nth-child(5) { animation-delay: 200ms; }
-.stagger-enter > *:nth-child(6) { animation-delay: 250ms; }
+.stagger-enter > *:nth-child(2) { animation-delay: 40ms; }
+.stagger-enter > *:nth-child(3) { animation-delay: 80ms; }
+.stagger-enter > *:nth-child(4) { animation-delay: 120ms; }
+.stagger-enter > *:nth-child(5) { animation-delay: 160ms; }
+.stagger-enter > *:nth-child(6) { animation-delay: 200ms; }
 
 /* Code & prose formatting */
 .prose pre {
   background-color: var(--surface-sunken) !important;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 1rem;
   overflow-x: auto;
   font-family: 'IBM Plex Mono', 'Courier New', monospace;
@@ -152,7 +288,7 @@
   color: var(--accent);
   background-color: var(--accent-muted);
   padding: 0.125rem 0.375rem;
-  border-radius: 2px;
+  border-radius: 3px;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.875em;
 }
