@@ -7,11 +7,28 @@ import { normalizeExamData } from '~~/server/utils/exam-helper'
 const examCache = new Map<string, { data: any; timestamp: number }>()
 const CACHE_TTL_MS = 60 * 1000 // 1 minute TTL
 
+function getExamsDir(): string {
+  const candidates = [
+    path.resolve(process.cwd(), 'data/exams'),
+    path.resolve(process.cwd(), 'public/data/exams'),
+    path.resolve(__dirname, '../../data/exams'),
+    path.resolve(__dirname, '../../../data/exams'),
+    '/var/task/data/exams',
+    '/opt/build/repo/data/exams'
+  ]
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate
+    }
+  }
+  return path.resolve(process.cwd(), 'data/exams')
+}
+
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const examId = query.id as string
 
-  const examsDir = path.resolve(process.cwd(), 'data/exams')
+  const examsDir = getExamsDir()
 
   // If a specific exam ID is requested
   if (examId) {

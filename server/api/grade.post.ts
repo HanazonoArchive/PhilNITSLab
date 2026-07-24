@@ -51,8 +51,25 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+function getExamsDir(): string {
+  const candidates = [
+    path.resolve(process.cwd(), 'data/exams'),
+    path.resolve(process.cwd(), 'public/data/exams'),
+    path.resolve(__dirname, '../../data/exams'),
+    path.resolve(__dirname, '../../../data/exams'),
+    '/var/task/data/exams',
+    '/opt/build/repo/data/exams'
+  ]
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate
+    }
+  }
+  return path.resolve(process.cwd(), 'data/exams')
+}
+
   // 1. Resolve exam and questions with normalization
-  const examsDir = path.resolve(process.cwd(), 'data/exams')
+  const examsDir = getExamsDir()
   const filePath = path.join(examsDir, `${examId}.json`)
   
   if (!fs.existsSync(filePath)) {
