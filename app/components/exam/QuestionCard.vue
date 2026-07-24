@@ -21,7 +21,7 @@
 
     <!-- Question Markup -->
     <div class="prose prose-invert max-w-none text-[var(--text-primary)] mb-5 leading-relaxed text-sm font-medium">
-      <div v-html="question.question"></div>
+      <div v-html="sanitizedQuestion"></div>
     </div>
 
     <!-- Embedded Exam Diagram / Image Figures -->
@@ -146,8 +146,15 @@
         v-if="lightboxOpen" 
         class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in"
         @click.self="closeLightbox"
+        @keydown.esc="closeLightbox"
+        tabindex="-1"
       >
-        <div class="relative max-w-5xl w-full bg-[var(--surface-raised)] border border-[var(--border)] rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+        <div 
+          class="relative max-w-5xl w-full bg-[var(--surface-raised)] border border-[var(--border)] rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="lightboxTitle"
+        >
           <!-- Lightbox Header -->
           <div class="flex justify-between items-center border-b border-[var(--border)] pb-3">
             <h3 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
@@ -205,6 +212,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { Question } from '~/types/exam'
+import { sanitizeHtml } from '~/utils/sanitizer'
 
 const props = defineProps<{
   question: Question
@@ -219,6 +227,8 @@ const emit = defineEmits<{
   (e: 'select', optionId: string): void
   (e: 'confidence', level: number): void
 }>()
+
+const sanitizedQuestion = computed(() => sanitizeHtml(props.question.question))
 
 const lightboxOpen = ref(false)
 const lightboxUrl = ref('')

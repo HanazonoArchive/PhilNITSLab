@@ -263,6 +263,9 @@ const getExamLabel = (examId: string) => {
 }
 
 const handleFileSelect = (file: File) => {
+  if (imagePreviewUrl.value) {
+    URL.revokeObjectURL(imagePreviewUrl.value)
+  }
   selectedFile.value = file
   imagePreviewUrl.value = URL.createObjectURL(file)
   gradingResult.value = null
@@ -270,6 +273,9 @@ const handleFileSelect = (file: File) => {
 }
 
 const resetUploader = () => {
+  if (imagePreviewUrl.value) {
+    URL.revokeObjectURL(imagePreviewUrl.value)
+  }
   selectedFile.value = null
   imagePreviewUrl.value = ''
   gradingResult.value = null

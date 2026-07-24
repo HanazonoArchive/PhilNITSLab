@@ -63,16 +63,15 @@ export async function gradeAnswerSheet(
   totalQuestions: number = 100
 ): Promise<{ answers: string[]; confidences: number[]; confidence: number }> {
   try {
-    // 1. Get raw image metadata
-    const metadata = await sharp(imageBuffer).metadata()
-    const srcWidth = metadata.width || 800
-    const srcHeight = metadata.height || 1000
-
-    // 2. Load grayscale raw data
-    const { data: grayData } = await sharp(imageBuffer)
+    // 1. Normalize source image to standard scanning resolution (800x1000 max) using Sharp C++ pipeline
+    const { data: grayData, info } = await sharp(imageBuffer)
+      .resize(800, 1000, { fit: 'inside', withoutEnlargement: true })
       .greyscale()
       .raw()
       .toBuffer({ resolveWithObject: true })
+
+    const srcWidth = info.width
+    const srcHeight = info.height
 
     // 3. Helper to locate the black corner registration square in a given quadrant
     function findCornerAnchor(
@@ -284,27 +283,8 @@ export async function gradeAnswerSheet(
       confidences: selectedConfidences,
       confidence: tl && tr && bl && br ? 0.98 : 0.75
     }
-  } catch (err) {
-    console.error('Sharp perspective processing failed, using simulated fallback:', err)
-    // Fallback simulated logic
-    const fallbackAnswers: string[] = []
-    const fallbackConfidences: number[] = []
-    const options = ['A', 'B', 'C', 'D']
-
-    for (let i = 0; i < totalQuestions; i++) {
-      if (Math.random() > 0.15) {
-        const seedIndex = (i + imageBuffer.length) % options.length
-        fallbackAnswers.push(options[seedIndex] || 'A')
-      } else {
-        fallbackAnswers.push('')
-      }
-      fallbackConfidences.push(3)
-    }
-
-    return {
-      answers: fallbackAnswers,
-      confidences: fallbackConfidences,
-      confidence: 0.50
-    }
+  } catch (err: any) {
+    console.error('Sharp perspective OMR image processing failed:', err?.message || err)
+    throw new Error('OMR answer sheet processing failed. Please ensure the image is flat, well-lit, and all 4 corner registration marks are clearly visible.')
   }
 }

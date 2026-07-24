@@ -7,8 +7,12 @@ interface ExamState {
   answers: UserAnswer[]
   currentQuestionIndex: number
   timeLeft: number
+  targetEndTime: number | null
   timerIntervalId: any | null
+  visibilityListenerAdded: boolean
+  visibilityHandler: (() => void) | null
   submitted: boolean
+  isSubmitting: boolean
   result: ExamResult | null
   startTime: number | null
 }
@@ -19,8 +23,12 @@ export const useExamStore = defineStore('exam', {
     answers: [],
     currentQuestionIndex: 0,
     timeLeft: 0,
+    targetEndTime: null,
     timerIntervalId: null,
+    visibilityListenerAdded: false,
+    visibilityHandler: null,
     submitted: false,
+    isSubmitting: false,
     result: null,
     startTime: null
   }),
@@ -47,6 +55,7 @@ export const useExamStore = defineStore('exam', {
       this.result = null
       this.startTime = Date.now()
       this.timeLeft = exam.timeLimit * 60 // minutes to seconds
+      this.targetEndTime = Date.now() + this.timeLeft * 1000
       
       // Initialize empty answers array (no confidence pre-selected)
       this.answers = exam.questions.map(q => ({
@@ -73,15 +82,38 @@ export const useExamStore = defineStore('exam', {
     
     startTimer() {
       this.stopTimer()
-      this.timerIntervalId = setInterval(() => {
-        if (this.timeLeft > 0) {
-          this.timeLeft--
-          // Log time spent on current question
-          const ans = this.answers[this.currentQuestionIndex]
-          if (ans) {
-            ans.timeSpent++
+      if (!this.targetEndTime) {
+        this.targetEndTime = Date.now() + this.timeLeft * 1000
+      }
+
+      // Attach Page Visibility API listener on client side to catch tab switching
+      if (typeof window !== 'undefined' && !this.visibilityListenerAdded) {
+        this.visibilityHandler = () => {
+          if (!document.hidden && this.activeExam && !this.submitted && !this.isSubmitting && this.targetEndTime) {
+            const remaining = Math.max(0, Math.ceil((this.targetEndTime - Date.now()) / 1000))
+            this.timeLeft = remaining
+            if (remaining <= 0) {
+              this.submitExam()
+            }
           }
-        } else {
+        }
+        document.addEventListener('visibilitychange', this.visibilityHandler)
+        this.visibilityListenerAdded = true
+      }
+
+      this.timerIntervalId = setInterval(() => {
+        if (!this.targetEndTime) return
+        
+        const remaining = Math.max(0, Math.ceil((this.targetEndTime - Date.now()) / 1000))
+        this.timeLeft = remaining
+        
+        // Log time spent on current question
+        const ans = this.answers[this.currentQuestionIndex]
+        if (ans) {
+          ans.timeSpent++
+        }
+
+        if (remaining <= 0 && !this.submitted && !this.isSubmitting) {
           this.submitExam()
         }
       }, 1000)
@@ -92,11 +124,17 @@ export const useExamStore = defineStore('exam', {
         clearInterval(this.timerIntervalId)
         this.timerIntervalId = null
       }
+      if (typeof window !== 'undefined' && this.visibilityHandler) {
+        document.removeEventListener('visibilitychange', this.visibilityHandler)
+        this.visibilityHandler = null
+        this.visibilityListenerAdded = false
+      }
     },
     
     async submitExam() {
+      if (this.isSubmitting || this.submitted || !this.activeExam) return
+      this.isSubmitting = true
       this.stopTimer()
-      if (!this.activeExam) return
       
       this.submitted = true
       
@@ -138,7 +176,11 @@ export const useExamStore = defineStore('exam', {
           })
         } catch (err) {
           console.error('Failed to save exam submission:', err)
+        } finally {
+          this.isSubmitting = false
         }
+      } else {
+        this.isSubmitting = false
       }
     },
     
@@ -223,6 +265,7 @@ export const useExamStore = defineStore('exam', {
       this.currentQuestionIndex = 0
       this.timeLeft = 0
       this.submitted = false
+      this.isSubmitting = false
       this.result = null
     }
   }

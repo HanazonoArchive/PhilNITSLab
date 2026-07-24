@@ -3,6 +3,10 @@ import fs from 'fs'
 import path from 'path'
 import { normalizeExamData } from '~~/server/utils/exam-helper'
 
+// In-memory caching for parsed exam objects
+const examCache = new Map<string, { data: any; timestamp: number }>()
+const CACHE_TTL_MS = 60 * 1000 // 1 minute TTL
+
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const examId = query.id as string
@@ -18,6 +22,11 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const cached = examCache.get(examId)
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return cached.data
+    }
+
     const filePath = path.join(examsDir, `${examId}.json`)
     
     if (!fs.existsSync(filePath)) {
@@ -30,7 +39,9 @@ export default defineEventHandler(async (event) => {
     try {
       const fileData = fs.readFileSync(filePath, 'utf-8')
       const raw = JSON.parse(fileData)
-      return normalizeExamData(raw, examId)
+      const normalized = normalizeExamData(raw, examId)
+      examCache.set(examId, { data: normalized, timestamp: Date.now() })
+      return normalized
     } catch (err) {
       console.error(err)
       throw createError({

@@ -35,6 +35,22 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  // File size validation (Max 10MB)
+  if (fileBuffer.length > 10 * 1024 * 1024) {
+    throw createError({
+      statusCode: 413,
+      statusMessage: 'Uploaded image file exceeds maximum allowed limit of 10MB'
+    })
+  }
+
+  // Sanitize examId to prevent path traversal
+  if (!/^[a-zA-Z0-9_-]+$/.test(examId)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Invalid Exam ID format'
+    })
+  }
+
   // 1. Resolve exam and questions with normalization
   const examsDir = path.resolve(process.cwd(), 'data/exams')
   const filePath = path.join(examsDir, `${examId}.json`)

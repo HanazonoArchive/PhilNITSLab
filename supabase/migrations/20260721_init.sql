@@ -29,9 +29,14 @@ create table if not exists public.submissions (
 alter table public.profiles enable row level security;
 alter table public.submissions enable row level security;
 
--- 3. RLS Policies for Profiles
-create policy "Allow public read access to profiles" on public.profiles
-  for select using (true);
+-- 3. Indexes for Submissions Performance (Eliminate Full Table Seq Scans)
+create index if not exists idx_submissions_user_id on public.submissions(user_id);
+create index if not exists idx_submissions_exam_id on public.submissions(exam_id);
+create index if not exists idx_submissions_completed_at on public.submissions(completed_at desc);
+
+-- RLS Policies for Profiles (Authenticated Users Only)
+create policy "Allow authenticated users to read profiles" on public.profiles
+  for select using (auth.role() = 'authenticated');
 
 create policy "Allow individual users to update their own profile" on public.profiles
   for update using (auth.uid() = id);
@@ -46,23 +51,28 @@ create policy "Allow individual users to create their own submissions" on public
 create policy "Allow individual users to delete their own submissions" on public.submissions
   for delete using (auth.uid() = user_id);
 
--- 5. Auto Profile Trigger Setup
--- Automatically inserts a profile when a new user signs up
+-- 5. Auto Profile Trigger Setup (Hardened Security Definer with search_path)
 create or replace function public.handle_new_user()
-returns trigger as $$
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
 begin
   insert into public.profiles (id, full_name, avatar_url)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', new.email),
     coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'avatar')
-  );
+  )
+  on conflict (id) do nothing;
   return new;
 end;
-$$ language plpgsql security definer;
+$$;
 
 -- Drop trigger if it exists and recreate
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
