@@ -35,6 +35,9 @@ export interface Exam {
   year: number | string
   season: 'Spring' | 'Autumn' | 'October' | string
   pdfUrl?: string
+  officialSourceUrl?: string
+  officialArchiveUrl?: string
+  sourceAttribution?: string
   totalQuestions: number
   timeLimit: number
   topics?: string[]

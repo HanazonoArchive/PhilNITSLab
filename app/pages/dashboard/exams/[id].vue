@@ -185,32 +185,32 @@
 
         <!-- Mode 2: OMR Paper Practice Mode (Full PDF Document display for paper practice) -->
         <template v-else-if="activeViewMode === 'omr'">
-          <div class="bg-[var(--surface-sunken)] rounded-xl border border-[var(--border)] overflow-hidden shadow-sm flex flex-col h-[calc(100vh-190px)] min-h-[580px]">
-            <div class="bg-[var(--surface-raised)] py-1.5 px-3 border-b border-[var(--border)] flex justify-between items-center text-xs">
+          <div class="bg-[var(--surface-sunken)] rounded-lg border border-[var(--border)] overflow-hidden shadow-sm flex flex-col h-[calc(100vh-190px)] min-h-[580px]">
+            <div class="bg-[var(--surface-raised)] py-1.5 px-3 border-b border-[var(--border)] flex flex-wrap justify-between items-center gap-2 text-xs">
               <div class="flex items-center gap-2 font-bold text-[var(--text-primary)]">
                 <UIcon name="i-heroicons-printer" class="w-4 h-4 text-[var(--accent)]" />
-                <span>Paper Practice Mode — Print or View Official Exam PDF</span>
+                <span>Paper Practice Mode — {{ localFileName || 'Load Official ITPEC Exam PDF' }}</span>
               </div>
 
               <div class="flex items-center gap-3">
                 <!-- Zoom Controls for OMR Paper Mode -->
                 <div class="flex items-center gap-1 bg-[var(--surface-sunken)] px-2 py-0.5 rounded border border-[var(--border-subtle)]">
-                  <button 
-                    @click="zoomOmrOut" 
+                  <button
+                    @click="zoomOmrOut"
                     class="w-5 h-5 flex items-center justify-center hover:bg-[var(--surface-overlay)] rounded font-bold cursor-pointer text-[var(--text-primary)]"
                     title="Zoom Out"
                   >
                     -
                   </button>
-                  <button 
-                    @click="resetOmrZoom" 
+                  <button
+                    @click="resetOmrZoom"
                     class="font-mono px-1 font-bold text-[11px] hover:text-[var(--accent)] cursor-pointer"
                     title="Reset Zoom to 100%"
                   >
                     {{ omrZoom }}%
                   </button>
-                  <button 
-                    @click="zoomOmrIn" 
+                  <button
+                    @click="zoomOmrIn"
                     class="w-5 h-5 flex items-center justify-center hover:bg-[var(--surface-overlay)] rounded font-bold cursor-pointer text-[var(--text-primary)]"
                     title="Zoom In"
                   >
@@ -218,33 +218,79 @@
                   </button>
                 </div>
 
-                <a 
-                  v-if="examStore.activeExam.pdfUrl" 
-                  :href="examStore.activeExam.pdfUrl" 
-                  target="_blank" 
-                  download
+                <label class="text-[var(--text-secondary)] hover:text-[var(--accent)] flex items-center gap-1 font-bold text-[11px] cursor-pointer">
+                  <UIcon name="i-heroicons-folder-open" class="w-3.5 h-3.5" />
+                  <span>{{ activePdfUrl ? 'Switch Local PDF' : 'Open Local PDF' }}</span>
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    class="hidden"
+                    @change="loadLocalPdf"
+                  >
+                </label>
+
+                <button
+                  v-if="isLocalPdf"
+                  type="button"
+                  class="text-[var(--text-tertiary)] hover:text-[var(--error)] font-bold text-[11px] cursor-pointer"
+                  @click="clearLocalPdf"
+                >
+                  Clear
+                </button>
+
+                <a
+                  :href="officialArchiveUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   class="text-[var(--accent)] hover:underline flex items-center gap-1 font-bold text-[11px]"
                 >
-                  <UIcon name="i-heroicons-arrow-down-tray" class="w-3.5 h-3.5" />
-                  <span>Download PDF</span>
+                  <UIcon name="i-heroicons-arrow-top-right-on-square" class="w-3.5 h-3.5" />
+                  <span>Official ITPEC Archive</span>
                 </a>
               </div>
             </div>
 
-            <iframe 
-              v-if="examStore.activeExam.pdfUrl"
-              :key="`${examStore.activeExam.pdfUrl}-${omrZoom}`"
-              :src="`${examStore.activeExam.pdfUrl}#toolbar=0&navpanes=0&zoom=${omrZoom}`"
+            <iframe
+              v-if="activePdfUrl"
+              :key="`${activePdfUrl}-${omrZoom}`"
+              :src="`${activePdfUrl}#toolbar=0&navpanes=0&zoom=${omrZoom}`"
               class="w-full h-full border-0 bg-white"
               title="PhilNITS Exam Paper PDF"
             ></iframe>
 
-            <div v-else class="flex flex-col items-center justify-center h-full p-8 text-center space-y-3">
+            <div v-else class="flex flex-col items-center justify-center h-full p-8 text-center space-y-4 max-w-lg mx-auto">
               <UIcon name="i-heroicons-document-text" class="w-12 h-12 text-[var(--accent)]" />
-              <h3 class="text-sm font-bold text-[var(--text-primary)]">Paper Practice Mode</h3>
-              <p class="text-xs text-[var(--text-secondary)] max-w-sm">
-                Practice answering on a physical PhilNITS OMR bubble sheet, then upload a photo to get graded automatically.
-              </p>
+              <div class="space-y-2">
+                <h3 class="text-sm font-bold text-[var(--text-primary)]">Paper Practice Mode</h3>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  Download the official exam booklet directly from ITPEC (copyrights are retained by ITPEC), then open your downloaded PDF locally or answer on a printed OMR bubble sheet.
+                </p>
+                <p v-if="examStore.activeExam.sourceAttribution" class="text-[11px] font-mono text-[var(--text-tertiary)]">
+                  {{ examStore.activeExam.sourceAttribution }}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a
+                  :href="officialArchiveUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-bold transition-colors"
+                >
+                  <UIcon name="i-heroicons-arrow-down-tray" class="w-4 h-4" />
+                  <span>Download Official ZIP from ITPEC</span>
+                </a>
+                <label class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] hover:bg-[var(--surface-overlay)] text-[var(--text-primary)] text-xs font-bold cursor-pointer transition-colors">
+                  <UIcon name="i-heroicons-folder-open" class="w-4 h-4" />
+                  <span>Open Downloaded PDF</span>
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    class="hidden"
+                    @change="loadLocalPdf"
+                  >
+                </label>
+              </div>
             </div>
           </div>
         </template>
@@ -302,6 +348,7 @@ import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useExamStore } from '~/stores/exam'
 import { examDataUtils } from '~/utils/exam-data'
+import { useLocalExamPdf } from '~/composables/useLocalExamPdf'
 
 definePageMeta({
   layout: 'dashboard'
@@ -327,6 +374,13 @@ const showDetailedReview = ref(false)
 
 const isOMRMode = computed(() => route.query.mode === 'omr')
 const activeViewMode = ref<'interactive' | 'omr'>(isOMRMode.value ? 'omr' : 'interactive')
+
+const { activePdfUrl, isLocalPdf, localFileName, loadLocalPdf, clearLocalPdf } = useLocalExamPdf(() => examStore.activeExam?.pdfUrl)
+const officialArchiveUrl = computed(() => {
+  const active = examStore.activeExam
+  if (!active) return 'https://itpec.org/pastexamqa/ip.html'
+  return active.officialArchiveUrl || active.officialSourceUrl || (active.examType === 'FE' ? 'https://itpec.org/pastexamqa/fe.html' : 'https://itpec.org/pastexamqa/ip.html')
+})
 
 import { useStorage } from '@vueuse/core'
 

@@ -75,15 +75,16 @@ export default defineNuxtConfig({
 
   supabase: {
     redirect: false,
-    url: process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || 'https://irzilwmxunkcnajslbsi.supabase.co',
-    key: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyemlsd214dW5rY25hanNsYnNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1NTE5NzIsImV4cCI6MjEwMDEyNzk3Mn0.4VIHe2L7TIBGAehqoKjrBPxSjFGlg4S0tXHvV5djzIA'
+    // Keep non-empty sentinel values when env vars are unset so @supabase/ssr does not throw during offline/build runs
+    url: process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || 'https://placeholder-url.supabase.co',
+    key: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || 'placeholder-anon-key'
   },
 
   runtimeConfig: {
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://philnitslab.vercel.app',
-      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || process.env.NUXT_SUPABASE_URL || 'https://irzilwmxunkcnajslbsi.supabase.co',
-      supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NUXT_SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyemlsd214dW5rY25hanNsYnNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1NTE5NzIsImV4cCI6MjEwMDEyNzk3Mn0.4VIHe2L7TIBGAehqoKjrBPxSjFGlg4S0tXHvV5djzIA'
+      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || process.env.NUXT_SUPABASE_URL || '',
+      supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NUXT_SUPABASE_KEY || ''
     }
   }
 })

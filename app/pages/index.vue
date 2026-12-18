@@ -13,7 +13,7 @@
       </h1>
       
       <p class="text-[var(--text-secondary)] text-sm md:text-base max-w-xl mx-auto leading-relaxed font-medium">
-        Practice directly with official PhilNITS PDF exam documents, mark interactive answer sheets online, or grade printed OMR bubble sheets instantly.
+        Practice with official ITPEC/PhilNITS exam links, load your downloaded PDF in the split viewer, mark interactive answer sheets online, or grade printed OMR bubble sheets.
       </p>
 
       <div class="flex flex-col sm:flex-row justify-center items-center gap-3 pt-2 w-full max-w-md mx-auto">
@@ -181,7 +181,7 @@
           </span>
           <h3 class="text-base font-bold text-[var(--text-primary)]">Select Mock Paper</h3>
           <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Choose from official PhilNITS FE or IP past exam papers. Filter by year or search specific question keywords.
+            Choose a PhilNITS FE or IP exam session and download the official booklet directly from ITPEC.
           </p>
         </div>
 
@@ -191,7 +191,7 @@
           </span>
           <h3 class="text-base font-bold text-[var(--text-primary)]">Practice Online or On Paper</h3>
           <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Use our Split PDF Viewer on screen or print standard A4 OMR bubble sheets to practice under true board exam conditions.
+            Open your downloaded PDF in our Split PDF Viewer on screen or print standard A4 OMR bubble sheets to practice on paper.
           </p>
         </div>
 
@@ -216,7 +216,7 @@
         </div>
         <h3 class="text-sm font-bold text-[var(--text-primary)]">Split PDF Viewer</h3>
         <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
-          Read official exam PDFs on the left while marking choices A, B, C, or D on the digital answer sheet on the right.
+          Open your downloaded official ITPEC exam PDF on the left while marking choices A, B, C, or D on the digital answer sheet on the right.
         </p>
       </div>
 
@@ -265,7 +265,7 @@
           Grade physical paper answer sheets in seconds
         </h2>
         <p class="text-xs md:text-sm text-[var(--text-secondary)] leading-relaxed">
-          Prefer practicing on physical paper? Print out our standard A4 OMR bubble sheets, shade your answers, and upload a photo when finished. Our backend computer vision engine automatically evaluates your sheet against official answer keys.
+          Prefer practicing on physical paper? Print out our standard A4 OMR bubble sheets, shade your answers, and upload a photo when finished. Our TypeScript answer sheet scanner locates the four corner marks, straightens the photo, and reads your filled bubbles against the answer key.
         </p>
         <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-[var(--text-secondary)] pt-1">
           <span class="flex items-center gap-1.5">
@@ -440,7 +440,7 @@ const faqs = [
   },
   {
     question: 'How does the automatic OMR photo grading work?',
-    answer: 'You can print our standardized A4 OMR bubble sheet, answer questions with a pencil or pen on paper, and snap a picture with your camera or phone. Our computer vision backend automatically pings the sheet, reads shaded bubbles, evaluates your answers against official keys, and displays instant score diagnostics.'
+    answer: 'You can print our standardized A4 OMR bubble sheet, answer questions with a pencil or pen on paper, and snap a picture with your camera or phone. Our TypeScript scanner finds the four corner marks, straightens the photo, reads the shaded bubbles using Sharp for image loading, and checks your answers against the answer key.'
   },
   {
     question: 'Is PhilNITS Lab completely free?',

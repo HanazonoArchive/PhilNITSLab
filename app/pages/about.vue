@@ -107,7 +107,7 @@
           </div>
           <h4 class="font-bold text-[var(--text-primary)] text-sm">1. Split PDF Practice</h4>
           <p class="text-xs text-[var(--text-tertiary)] leading-relaxed">
-            Read official PDF exam papers on the left while marking your answer choices (A, B, C, D) on the right.
+            Follow direct links to official ITPEC exam booklets or open your downloaded PDF locally on the left while marking your answer choices (A, B, C, D) on the right.
           </p>
         </div>
 
@@ -117,7 +117,7 @@
           </div>
           <h4 class="font-bold text-[var(--text-primary)] text-sm">2. Automatic OMR Photo Grading</h4>
           <p class="text-xs text-[var(--text-tertiary)] leading-relaxed">
-            Print standard A4 bubble sheets, answer on paper, and upload a photo for instant computer vision scoring.
+            Print standard A4 bubble sheets, answer on paper, and upload a photo for automatic TypeScript OMR scoring.
           </p>
         </div>
 

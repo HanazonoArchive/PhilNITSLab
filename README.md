@@ -1,33 +1,45 @@
-# 🎓 PhilNITS Lab — Enterprise Exam Prep & OMR Grading Portal
+# PhilNITS Lab — Exam Reviewer & OMR Grading Portal
 
-> An enterprise-grade exam preparation platform for the **Philippine National Information Technology Standards (PhilNITS / ITPEC)** FE and IP examinations. Features automatic Optical Mark Reader (OMR) paper grading, real-time interactive mock exams, topic calibration, and performance analytics.
-
----
-
-## 🌟 Key Features
-
-* 📝 **Interactive Mock Exam Engine**: Complete past-year examination papers under real exam conditions with timer controls, topic filtering, confidence marking, and instant feedback.
-* 📷 **Computer Vision OMR Paper Grading**: Upload a photo of your printed A4 answer sheet. The custom C++ image engine performs perspective homography deskewing, BFS corner registration mark detection, and bubble darkness evaluation to grade paper sheets in seconds.
-* 📊 **Performance Analytics Dashboard**: Track historical scores, topic breakdown radar/bar charts, weakness areas, and calibration stats.
-* 🔐 **Authentication & Guest Offline Mode**: Seamless GitHub OAuth authentication backed by Supabase with full offline/guest mode stubs for instant evaluation without logging in.
-* 🚀 **Serverless Production Hardened**: Fully optimized for deployment on **Netlify Functions (AWS Lambda)** with zero filesystem dependencies and fallback credentials.
+> A preparation platform for the **Philippine National Information Technology Standards (PhilNITS / ITPEC)** FE and IP examinations. Features Optical Mark Reader (OMR) paper grading, interactive mock answer sheets, topic breakdown, and score tracking.
 
 ---
 
-## 🛠️ Technology Stack
+## Key Features
 
-* **Framework**: [Nuxt 4](https://nuxt.com/) (Vue 3 Composition API + TypeScript 6)
-* **Server Engine**: [Nitro Engine](https://nitro.unjs.io/) (Netlify Preset)
+* **Interactive Mock Exam Viewer**: Practice past-year examination answer keys under timed exam conditions with a split viewer (load your own downloaded official ITPEC PDF locally), question navigation, confidence marking, and immediate scoring.
+* **OMR Paper Grading**: Upload a photo of your printed A4 answer sheet. The answer sheet scanner is written in TypeScript: it finds the corner marks, straightens the photo, and reads the filled bubbles, using Sharp for image loading — grading paper sheets in seconds (under 1 second per sheet across our 20-sheet test suite).
+* **Score Tracking & History**: Track completed exam attempts, topic-wise accuracy, weak areas, and confidence calibration.
+* **Authentication & Guest Offline Mode**: GitHub OAuth authentication backed by Supabase with an offline/guest mode so you can evaluate the app without logging in.
+* **Serverless Deployment**: Configured for Nitro serverless deployment (Vercel preset in `nuxt.config.ts`) using an in-memory exam registry and environment-variable configuration for Supabase.
+
+---
+
+## Technology Stack
+
+* **Framework**: [Nuxt 4](https://nuxt.com/) (Vue 3 Composition API + TypeScript)
+* **Server Engine**: [Nitro](https://nitro.unjs.io/) (Vercel Preset)
 * **Styling & UI**: [Tailwind CSS v4](https://tailwindcss.com/) + [Nuxt UI](https://ui.nuxt.com/)
-* **Image Processing**: [Sharp C++ Engine](https://sharp.pixelplumbing.com/) (Cross-platform Linux x64 + WASM)
+* **Image Processing**: TypeScript OMR scanner (`server/utils/image-processor.ts`) using [Sharp](https://sharp.pixelplumbing.com/) for image loading and normalization
 * **Database & Auth**: [Supabase](https://supabase.com/) (PostgreSQL + Row-Level Security)
 * **State Management**: [Pinia](https://pinia.vuejs.org/) + [@vueuse/core](https://vueuse.org/)
 
 ---
 
-## 📖 How to Add New Exam Papers & Documents
+## Official Past Exam Sources & Copyright
 
-Follow these 3 easy steps to add new examination papers to PhilNITS Lab:
+PhilNITS / ITPEC past examination booklets remain the copyrighted property of the **Information Technology Professionals Examination Council (ITPEC)** (*copyrights are not waived*; see the ITPEC past-exam guidelines). Accordingly, this repository does **not** republish or bundle ITPEC PDF booklets.
+
+Instead, each exam entry links directly to the official source so you can download the authentic question papers yourself and optionally open your local PDF inside the app's split viewer:
+
+* **ITPEC IP Past Exams**: https://itpec.org/pastexamqa/ip.html
+* **ITPEC FE Past Exams**: https://itpec.org/pastexamqa/fe.html
+* **PhilNITS Official Review Links**: https://philnits.org/review
+
+---
+
+## How to Add New Exam Answer Keys
+
+Follow these steps to add answer keys for additional official papers to PhilNITS Lab:
 
 ### Step 1: Create the Exam JSON Answer Key (`data/exams/`)
 
@@ -35,7 +47,6 @@ Create a new `.json` file inside `data/exams/` matching your exam ID (e.g., `dat
 
 ```json
 {
-  "pdf_filename": "2026A_IP_Questions.pdf",
   "exam_title": "ITPEC IP Exam, October 2026",
   "type": "IP",
   "year": "2026",
@@ -51,37 +62,28 @@ Create a new `.json` file inside `data/exams/` matching your exam ID (e.g., `dat
 }
 ```
 
-### Step 2: Add the Official PDF Booklet (`public/pdfs/`)
+### Step 2: Register the Exam & Official Source URL
 
-Place the official examination question booklet PDF in `public/pdfs/` matching the `"pdf_filename"` declared in Step 1:
-```
-public/pdfs/2026A_IP_Questions.pdf
-```
-
-### Step 3: Register the Exam in `exam-registry.ts`
-
-Open `server/utils/exam-registry.ts` and add 2 lines:
+1. Add the import and entry in `server/utils/exam-registry.ts`:
 
 ```ts
-// 1. Add import statement at top of file
 import ip2026a from '~~/data/exams/IP-2026A-October.json'
 
-// 2. Add key-value pair to RAW_EXAMS map
 const RAW_EXAMS: Record<string, any> = {
-  ...
+  // ...
   'IP-2026A-October': ip2026a
 }
 ```
 
-That's it! Your new exam paper will instantly appear on the **Practice Exams** index page and will be fully supported in both interactive online mode and OMR paper grading mode!
+2. Add the official ITPEC archive link in `ITPEC_OFFICIAL_ARCHIVE_URLS` inside `server/utils/exam-helper.ts` (or let it default to the official ITPEC IP/FE past-exams index page).
 
 ---
 
-## 🚀 Environment Setup & Local Development
+## Environment Setup & Local Development
 
 ### Prerequisites
 
-* **Node.js**: `v22.0.0` or higher
+* **Node.js**: `v22.0.0` or higher (Node 22.18+ / 24+ / 26+ recommended for native TypeScript test execution)
 * **npm**: `v10.0.0` or higher
 
 ### Local Installation
@@ -98,11 +100,13 @@ That's it! Your new exam paper will instantly appear on the **Practice Exams** i
    ```
 
 3. **Configure Environment Variables**:
-   Create a `.env` file in the root directory:
+   Copy `.env.example` to `.env` in the root directory and fill in your Supabase project URL and public anon key (or leave them blank to use offline/guest mode):
    ```env
    NUXT_PUBLIC_SITE_URL="http://localhost:3000"
-   NUXT_PUBLIC_SUPABASE_URL="https://irzilwmxunkcnajslbsi.supabase.co"
+   NUXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
    NUXT_PUBLIC_SUPABASE_ANON_KEY="your-supabase-anon-key"
+   SUPABASE_URL="https://your-project.supabase.co"
+   SUPABASE_KEY="your-supabase-anon-key"
    ```
 
 4. **Start Development Server**:
@@ -111,31 +115,28 @@ That's it! Your new exam paper will instantly appear on the **Practice Exams** i
    ```
    Open `http://localhost:3000` in your browser.
 
+5. **Run Tests**:
+   ```bash
+   npm test
+   ```
+
 ---
 
-## 🌐 Production Deployment (Netlify)
+## Deployment
 
-This project is configured for seamless zero-config deployment on **Netlify**.
+This project is configured with Nitro's `vercel` preset (`nuxt.config.ts` and `vercel.json`).
 
-### Deployment Setup
-
-1. **Build Settings**:
-   * **Build Command**: `npm run build`
-   * **Publish Directory**: `dist`
-   * **Functions Directory**: Netlify Functions (auto-detected via `netlify.toml`)
-
-2. **Environment Variables**:
-   Set the following variables in Netlify Dashboard (**Site Settings > Environment Variables**):
-   * `NODE_VERSION`: `22`
-   * `NUXT_PUBLIC_SITE_URL`: `https://philnitslab.netlify.app`
-   * `NUXT_PUBLIC_SUPABASE_URL`: `https://your-project.supabase.co`
-   * `NUXT_PUBLIC_SUPABASE_ANON_KEY`: `your-supabase-anon-key`
-
+1. **Build Command**: `npm run build`
+2. **Environment Variables** (set in your hosting provider's dashboard):
+   * `NUXT_PUBLIC_SITE_URL`: your deployed site URL (e.g., `https://philnitslab.vercel.app`)
+   * `NUXT_PUBLIC_SUPABASE_URL` / `SUPABASE_URL`: `https://your-project.supabase.co`
+   * `NUXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_KEY`: `your-supabase-anon-key`
 3. **Supabase & GitHub OAuth Configuration**:
-   * Add `https://philnitslab.netlify.app/auth/callback` and `http://localhost:3000/auth/callback` to **Redirect URLs** under **Supabase Dashboard > Authentication > URL Configuration**.
+   * Add `https://<your-domain>/auth/callback` and `http://localhost:3000/auth/callback` to **Redirect URLs** under **Supabase Dashboard > Authentication > URL Configuration**.
+   * Apply the SQL migrations in `supabase/migrations/` (including `20261218_harden_rls_policies.sql`) so Row Level Security policies are active on `public.profiles` and `public.submissions`.
 
 ---
 
-## 📜 License
+## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Application source code is intended for open educational use under the MIT License. All official ITPEC / PhilNITS past examination materials remain copyrighted by ITPEC (`https://itpec.org`).

@@ -2,7 +2,7 @@ import { defineEventHandler, readMultipartFormData, createError } from 'h3'
 import { gradeAnswerSheet } from '~~/server/utils/image-processor'
 import { getExamByIdFromRegistry } from '~~/server/utils/exam-registry'
 import { examDataUtils } from '~/utils/exam-data'
-import type { Exam, UserAnswer } from '~/types/exam'
+import type { UserAnswer } from '~/types/exam'
 
 export default defineEventHandler(async (event) => {
   const files = await readMultipartFormData(event)
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
 
   // Extract fields from multipart data
   let fileBuffer: Buffer | null = null
-  let examId = 'IP-2025-October' // Default fallback
+  let examId = 'IP-2025A-October' // Default fallback
 
   for (const part of files) {
     if (part.name === 'file' && part.data) {

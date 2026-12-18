@@ -1,36 +1,88 @@
 import { defineEventHandler, readBody, getQuery, createError } from 'h3'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { z } from 'zod'
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
+import { useRuntimeConfig } from '#imports'
+
+const PLACEHOLDER_URL = 'https://placeholder-url.supabase.co'
+const PLACEHOLDER_KEY = 'placeholder-anon-key'
+
+const createSubmissionSchema = z.object({
+  examId: z.string().regex(/^[a-zA-Z0-9_-]+$/, 'Invalid Exam ID format'),
+  score: z.number().min(0).max(100),
+  correctCount: z.number().int().min(0),
+  wrongCount: z.number().int().min(0).default(0),
+  totalQuestions: z.number().int().positive(),
+  timeTaken: z.number().int().min(0).default(0),
+  answers: z.array(z.unknown()).default([]),
+  topicBreakdown: z.record(z.string(), z.unknown()).default({})
+})
+
+const updateSubmissionSchema = z.object({
+  submissionId: z.string().uuid('Invalid submission ID'),
+  score: z.number().min(0).max(100),
+  correctCount: z.number().int().min(0),
+  wrongCount: z.number().int().min(0).default(0),
+  answers: z.array(z.unknown()).default([]),
+  topicBreakdown: z.record(z.string(), z.unknown()).default({})
+})
+
+interface SubmissionRow {
+  id: string
+  user_id: string
+  exam_id: string
+  score: number | string
+  correct_count: number
+  wrong_count: number
+  total_questions: number
+  time_taken: number
+  answers: unknown
+  topic_breakdown: unknown
+  completed_at: string
+}
 
 export default defineEventHandler(async (event) => {
   const method = event.node.req.method
-  
-  // Try to retrieve user and client. Catch errors if Supabase credentials are not set up.
-  let user: any = null
-  let client: any = null
-  
+
+  let userId: string | null = null
+  let client: SupabaseClient | null = null
+
   try {
-    client = await serverSupabaseClient(event)
-    
-    // Parse Bearer token
     const authHeader = event.node.req.headers.authorization
-    const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null
-    if (token && client) {
-      const { data, error } = await client.auth.getUser(token)
-      if (!error && data) {
-        user = data.user
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7).trim() : null
+
+    if (token) {
+      const supaConfig = useRuntimeConfig(event).public?.supabase as { url?: string; key?: string } | undefined
+      const url = supaConfig?.url
+      const key = supaConfig?.key
+
+      if (url && url !== PLACEHOLDER_URL && key && key !== PLACEHOLDER_KEY) {
+        // Attach the Bearer JWT on PostgREST calls so Postgres RLS (auth.uid()) evaluates for this user
+        const tokenClient = createClient(url, key, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { headers: { Authorization: `Bearer ${token}` } }
+        })
+        const { data, error } = await tokenClient.auth.getUser(token)
+        if (!error && data?.user?.id) {
+          client = tokenClient
+          userId = data.user.id
+        }
       }
     }
-    
-    // Fallback to standard serverSupabaseUser if no explicit user resolved yet
-    if (!user) {
-      user = await serverSupabaseUser(event)
+
+    if (!userId) {
+      client = await serverSupabaseClient(event)
+      const sessionUser = await serverSupabaseUser(event) as { id?: string; sub?: string } | null
+      const resolvedId = sessionUser?.id || sessionUser?.sub
+      if (resolvedId && resolvedId !== 'undefined') {
+        userId = resolvedId
+      }
     }
-  } catch (err: any) {
-    // Quiet catch fallback to mock mode
+  } catch {
+    // Unauthenticated or Supabase unavailable
   }
 
-  // If user is not authenticated, return empty list for GET instead of throwing 401 console error
-  if (!user || !user.id || user.id === 'undefined') {
+  if (!client || !userId) {
     if (method === 'GET') {
       return []
     }
@@ -40,38 +92,26 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // If operating in mock offline mode, handle basic in-memory stubbing
-  if (!client || !user || !user.id || user.id === 'undefined') {
-    if (method === 'GET') {
-      return [] // Let frontend load its mock history
-    }
-    if (method === 'POST') {
-      return { success: true, message: 'Mock submission saved successfully' }
-    }
-    return
-  }
-
   if (method === 'GET') {
     const { data, error } = await client
       .from('submissions')
       .select('*')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .order('completed_at', { ascending: true })
-      
+
     if (error) {
       throw createError({
         statusCode: 500,
         statusMessage: `Database fetch error: ${error.message}`
       })
     }
-    
-    // Map db snake_case back to camelCase types
-    return (data || []).map((row: any) => {
+
+    return ((data || []) as SubmissionRow[]).map((row) => {
       const parts = (row.exam_id || '').split('-')
       const examType = parts[0] || 'FE'
       const year = Number(parts[1]) || 2020
       const season = parts[2] || 'Spring'
-      
+
       return {
         id: row.id,
         userId: row.user_id,
@@ -95,29 +135,28 @@ export default defineEventHandler(async (event) => {
   }
 
   if (method === 'POST') {
-    const body = await readBody(event)
-    
-    // Validate request body fields
-    const { examId, score, correctCount, wrongCount, totalQuestions, timeTaken, answers, topicBreakdown } = body
-    if (!examId || score === undefined || correctCount === undefined) {
+    const parsed = createSubmissionSchema.safeParse(await readBody(event))
+    if (!parsed.success) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Missing submission fields'
+        statusMessage: parsed.error.issues[0]?.message || 'Invalid submission fields'
       })
     }
+
+    const { examId, score, correctCount, wrongCount, totalQuestions, timeTaken, answers, topicBreakdown } = parsed.data
 
     const { data, error } = await client
       .from('submissions')
       .insert({
-        user_id: user.id,
+        user_id: userId,
         exam_id: examId,
         score,
         correct_count: correctCount,
         wrong_count: wrongCount,
         total_questions: totalQuestions,
         time_taken: timeTaken,
-        answers: answers || [],
-        topic_breakdown: topicBreakdown || {}
+        answers,
+        topic_breakdown: topicBreakdown
       })
       .select()
       .single()
@@ -133,14 +172,15 @@ export default defineEventHandler(async (event) => {
   }
 
   if (method === 'PUT') {
-    const body = await readBody(event)
-    const { submissionId, score, correctCount, wrongCount, answers, topicBreakdown } = body
-    if (!submissionId || score === undefined || correctCount === undefined) {
+    const parsed = updateSubmissionSchema.safeParse(await readBody(event))
+    if (!parsed.success) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Missing update fields'
+        statusMessage: parsed.error.issues[0]?.message || 'Invalid update fields'
       })
     }
+
+    const { submissionId, score, correctCount, wrongCount, answers, topicBreakdown } = parsed.data
 
     const { data, error } = await client
       .from('submissions')
@@ -148,14 +188,14 @@ export default defineEventHandler(async (event) => {
         score,
         correct_count: correctCount,
         wrong_count: wrongCount,
-        answers: answers || [],
-        topic_breakdown: topicBreakdown || {},
+        answers,
+        topic_breakdown: topicBreakdown,
         completed_at: new Date().toISOString()
       })
       .eq('id', submissionId)
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .select()
-      .single()
+      .maybeSingle()
 
     if (error) {
       throw createError({
@@ -164,16 +204,23 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    if (!data) {
+      throw createError({
+        statusCode: 404,
+        statusMessage: 'Submission not found'
+      })
+    }
+
     return { success: true, data }
   }
 
   if (method === 'DELETE') {
     const query = getQuery(event)
-    const id = query.id as string
-    if (!id) {
+    const id = typeof query.id === 'string' ? query.id : ''
+    if (!z.string().uuid().safeParse(id).success) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Missing submission ID'
+        statusMessage: 'Invalid submission ID'
       })
     }
 
@@ -181,7 +228,7 @@ export default defineEventHandler(async (event) => {
       .from('submissions')
       .delete()
       .eq('id', id)
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
 
     if (error) {
       throw createError({

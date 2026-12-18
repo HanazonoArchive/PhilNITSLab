@@ -9,6 +9,18 @@ interface AuthState {
   initialized: boolean
 }
 
+function isSupabaseConfigured(config: ReturnType<typeof useRuntimeConfig>): boolean {
+  const url = config.public.supabaseUrl || (config.public as any).supabase?.url
+  const key = config.public.supabaseAnonKey || (config.public as any).supabase?.key
+
+  return Boolean(
+    url &&
+    url !== 'https://placeholder-url.supabase.co' &&
+    key &&
+    key !== 'placeholder-anon-key'
+  )
+}
+
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
     user: null,
@@ -35,18 +47,8 @@ export const useAuthStore = defineStore('auth', {
       if (this.initialized) return
       this.loading = true
       const config = useRuntimeConfig()
-      
-      const url = config.public.supabaseUrl || (config.public as any).supabase?.url
-      const key = config.public.supabaseAnonKey || (config.public as any).supabase?.key
 
-      const hasSupabase = Boolean(
-        url && 
-        url !== 'https://placeholder-url.supabase.co' &&
-        key && 
-        key !== 'placeholder-anon-key'
-      )
-                          
-      if (!hasSupabase) {
+      if (!isSupabaseConfigured(config)) {
         console.warn('Supabase configuration missing or invalid. Falling back to local mock mode.')
         const storedMockUser = safeLocalStorage.getItem('philnits_mock_user')
         if (storedMockUser) {
@@ -88,10 +90,8 @@ export const useAuthStore = defineStore('auth', {
     
     async signInWithGitHub() {
       const config = useRuntimeConfig()
-      const hasSupabase = config.public.supabaseUrl && 
-                          config.public.supabaseUrl !== 'https://placeholder-url.supabase.co'
-                          
-      if (!hasSupabase) {
+
+      if (!isSupabaseConfigured(config)) {
         // Automatically mock sign-in if credentials are not configured
         this.signInWithMock()
         return

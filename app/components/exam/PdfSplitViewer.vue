@@ -1,45 +1,114 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 h-[calc(100vh-140px)] min-h-[580px] overflow-hidden">
     <!-- Left Pane: Official PDF Document Viewer (8 cols on lg - 2/3 width) -->
-    <div class="lg:col-span-8 bg-[var(--surface-sunken)] rounded-xl border border-[var(--border)] overflow-hidden flex flex-col h-full shadow-sm">
+    <div class="lg:col-span-8 bg-[var(--surface-sunken)] rounded-lg border border-[var(--border)] overflow-hidden flex flex-col h-full shadow-sm">
       <!-- PDF Header Bar -->
-      <div class="bg-[var(--surface-raised)] border-b border-[var(--border)] px-3 py-1.5 flex items-center justify-between text-xs text-[var(--text-secondary)]">
+      <div class="bg-[var(--surface-raised)] border-b border-[var(--border)] px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
         <div class="flex items-center gap-2 font-bold text-[var(--text-primary)] truncate">
           <UIcon name="i-heroicons-document-text" class="w-4 h-4 text-[var(--accent)] flex-shrink-0" />
-          <span class="truncate text-[11px]">{{ exam.title || `${exam.examType} ${exam.year} ${exam.season} Official Exam Document` }}</span>
+          <span class="truncate text-[11px]">{{ localFileName || exam.title || `${exam.examType} ${exam.year} ${exam.season} Official Exam Document` }}</span>
         </div>
 
-        <a 
-          v-if="pdfUrl" 
-          :href="pdfUrl" 
-          target="_blank" 
-          download
-          class="text-[var(--accent)] hover:underline flex items-center gap-1 font-bold text-[11px] flex-shrink-0 ml-2"
-        >
-          <UIcon name="i-heroicons-arrow-down-tray" class="w-3.5 h-3.5" />
-          <span>Download PDF</span>
-        </a>
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <label class="text-[var(--text-secondary)] hover:text-[var(--accent)] flex items-center gap-1 font-bold text-[11px] cursor-pointer">
+            <UIcon name="i-heroicons-folder-open" class="w-3.5 h-3.5" />
+            <span>{{ activePdfUrl ? 'Switch Local PDF' : 'Open Local PDF' }}</span>
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              class="hidden"
+              @change="loadLocalPdf"
+            >
+          </label>
+
+          <button
+            v-if="isLocalPdf"
+            type="button"
+            class="text-[var(--text-tertiary)] hover:text-[var(--error)] font-bold text-[11px] cursor-pointer"
+            @click="clearLocalPdf"
+          >
+            Clear
+          </button>
+
+          <a
+            v-if="officialDownloadUrl"
+            :href="officialDownloadUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[var(--accent)] hover:underline flex items-center gap-1 font-bold text-[11px]"
+          >
+            <UIcon name="i-heroicons-arrow-top-right-on-square" class="w-3.5 h-3.5" />
+            <span>Official ITPEC Archive</span>
+          </a>
+        </div>
       </div>
 
       <!-- Viewer Frame Container -->
       <div class="flex-1 bg-neutral-950 overflow-auto p-0.5 flex justify-center items-start relative h-full">
-        <iframe 
-          v-if="pdfUrl"
-          :src="`${pdfUrl}#toolbar=0&navpanes=0&view=FitH`"
+        <iframe
+          v-if="activePdfUrl"
+          :src="`${activePdfUrl}#toolbar=0&navpanes=0&view=FitH`"
           class="w-full h-full border-0 rounded bg-white"
           title="PhilNITS Official Exam Document"
         ></iframe>
 
-        <!-- Fallback Placeholder -->
-        <div v-else class="flex flex-col items-center justify-center h-full text-center p-6 space-y-3 max-w-md my-auto text-neutral-300">
-          <div class="w-12 h-12 bg-[var(--surface-overlay)] text-[var(--accent)] rounded-xl flex items-center justify-center border border-[var(--border)] shadow-md">
+        <!-- Official Source Link & Local PDF Loader -->
+        <div v-else class="flex flex-col items-center justify-center h-full text-center p-6 space-y-4 max-w-lg my-auto text-neutral-300">
+          <div class="w-12 h-12 bg-[var(--surface-overlay)] text-[var(--accent)] rounded-lg flex items-center justify-center border border-[var(--border)] shadow-md">
             <UIcon name="i-heroicons-document-magnifying-glass" class="w-6 h-6" />
           </div>
-          <div>
-            <h4 class="text-xs font-bold text-white">Official PDF Exam Viewer</h4>
-            <p class="text-[11px] text-neutral-400 mt-0.5 leading-relaxed">
-              Scroll through the official PDF exam document on the left while marking your answers on the right.
+          <div class="space-y-2">
+            <h4 class="text-sm font-bold text-white">Official Exam Booklet Hosted by ITPEC</h4>
+            <p class="text-xs text-neutral-300 leading-relaxed">
+              Past examination PDFs remain copyrighted by ITPEC (copyrights are not waived), so PhilNITS Lab links directly to the official source rather than rehosting the files.
             </p>
+            <p v-if="exam.sourceAttribution" class="text-[11px] font-mono text-neutral-400">
+              {{ exam.sourceAttribution }}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <a
+              v-if="officialDownloadUrl"
+              :href="officialDownloadUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-bold transition-colors"
+            >
+              <UIcon name="i-heroicons-arrow-down-tray" class="w-4 h-4" />
+              <span>Download Official ZIP from ITPEC</span>
+            </a>
+
+            <label class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-neutral-600 hover:border-neutral-400 bg-neutral-900 text-neutral-100 text-xs font-bold cursor-pointer transition-colors">
+              <UIcon name="i-heroicons-folder-open" class="w-4 h-4" />
+              <span>Open Downloaded PDF Here</span>
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                class="hidden"
+                @change="loadLocalPdf"
+              />
+            </label>
+          </div>
+
+          <div class="flex items-center gap-4 text-[11px] text-neutral-400 pt-1">
+            <a
+              :href="officialPageUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-white underline"
+            >
+              ITPEC Past Exams Index
+            </a>
+            <span>&middot;</span>
+            <a
+              href="https://philnits.org/review"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-white underline"
+            >
+              PhilNITS Official Review Links
+            </a>
           </div>
         </div>
       </div>
@@ -166,8 +235,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, shallowRef } from 'vue'
 import type { Exam, Question, UserAnswer } from '~/types/exam'
+import { useLocalExamPdf } from '~/composables/useLocalExamPdf'
 
 const props = defineProps<{
   exam: Exam
@@ -186,8 +256,16 @@ const emit = defineEmits<{
   (e: 'next'): void
 }>()
 
+const { activePdfUrl, isLocalPdf, localFileName, loadLocalPdf, clearLocalPdf } = useLocalExamPdf(() => props.pdfUrl)
+
+const officialPageUrl = computed(() =>
+  props.exam.officialSourceUrl ||
+  (props.exam.examType === 'FE' ? 'https://itpec.org/pastexamqa/fe.html' : 'https://itpec.org/pastexamqa/ip.html')
+)
+const officialDownloadUrl = computed(() => props.exam.officialArchiveUrl || officialPageUrl.value)
+
 // Track question indices that user has navigated past / skipped
-const visitedQuestions = ref<Set<number>>(new Set())
+const visitedQuestions = shallowRef<Set<number>>(new Set())
 
 const handlePrevious = () => {
   emit('previous')
@@ -195,7 +273,9 @@ const handlePrevious = () => {
 
 const handleNext = () => {
   // Mark current question index as visited when pressing Next
-  visitedQuestions.value.add(props.currentQuestionIndex)
+  const nextSet = new Set(visitedQuestions.value)
+  nextSet.add(props.currentQuestionIndex)
+  visitedQuestions.value = nextSet
   emit('next')
 }
 

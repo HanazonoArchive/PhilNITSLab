@@ -197,10 +197,15 @@
 
           <!-- Feature Badges -->
           <div class="flex flex-wrap gap-1.5 pt-1">
-            <span class="text-[10px] font-bold px-2 py-0.5 bg-[var(--accent-muted)] text-[var(--accent)] rounded border border-[var(--accent-border)] flex items-center gap-1">
-              <UIcon name="i-heroicons-document-text" class="w-3 h-3" />
-              <span>Official PDF Document</span>
-            </span>
+            <a
+              :href="exam.officialArchiveUrl || exam.officialSourceUrl || 'https://itpec.org/pastexamqa/ip.html'"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[10px] font-bold px-2 py-0.5 bg-[var(--accent-muted)] text-[var(--accent)] rounded border border-[var(--accent-border)] flex items-center gap-1 hover:underline"
+            >
+              <UIcon name="i-heroicons-arrow-top-right-on-square" class="w-3 h-3" />
+              <span>Official ITPEC Source</span>
+            </a>
             <span class="text-[10px] font-bold px-2 py-0.5 bg-[var(--surface-overlay)] text-[var(--text-secondary)] rounded border border-[var(--border)] flex items-center gap-1">
               <UIcon name="i-heroicons-check-circle" class="w-3 h-3 text-[var(--success)]" />
               <span>Instant Scoring</span>

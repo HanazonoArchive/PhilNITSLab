@@ -60,15 +60,13 @@ class PhilNITSExamProcessor:
         # Setup destination directories
         self.exam_img_dir = PUBLIC_IMAGES_DIR / self.exam_id
         self.exam_img_dir.mkdir(parents=True, exist_ok=True)
-        PUBLIC_PDFS_DIR.mkdir(parents=True, exist_ok=True)
         DATA_EXAMS_DIR.mkdir(parents=True, exist_ok=True)
 
-    def copy_pdf_to_public(self) -> str:
-        """Copies original PDF to public directory for Split PDF Viewer."""
-        dest_pdf = PUBLIC_PDFS_DIR / f"{self.exam_id}.pdf"
-        shutil.copy2(self.question_pdf_path, dest_pdf)
-        print(f"[+] Copied exam PDF to public assets: {dest_pdf.relative_to(WORKSPACE_ROOT)}")
-        return f"/pdfs/exams/{self.exam_id}.pdf"
+    def get_official_source_url(self) -> str:
+        """Returns the official ITPEC past-exam source URL instead of copying copyrighted PDFs."""
+        if self.exam_type == "FE":
+            return "https://itpec.org/pastexamqa/fe.html"
+        return "https://itpec.org/pastexamqa/ip.html"
 
     def extract_answer_keys(self) -> Dict[int, str]:
         """Extracts question answer key mappings (1 -> 'A', 2 -> 'C', etc.) from Answer PDF or text."""
@@ -240,7 +238,7 @@ class PhilNITSExamProcessor:
         print(f"[+] Successfully extracted {len(questions)} structured question entries.")
         return questions
 
-    def build_and_save_json(self, questions: List[Dict[str, Any]], pdf_url: str):
+    def build_and_save_json(self, questions: List[Dict[str, Any]], official_url: str):
         """Builds final exam JSON dataset and saves to data/exams/[exam_id].json."""
         syllabus_topics = list(set([q["topic"] for q in questions]))
 
@@ -249,7 +247,7 @@ class PhilNITSExamProcessor:
             "examType": self.exam_type,
             "year": self.year,
             "season": self.season,
-            "pdfUrl": pdf_url,
+            "officialSourceUrl": official_url,
             "totalQuestions": len(questions),
             "timeLimit": 60 if self.exam_type == "IP" else 150,
             "topics": syllabus_topics,
@@ -263,18 +261,18 @@ class PhilNITSExamProcessor:
         print(f"\n[+] SUCCESS! Exam JSON generated at: {output_json_path.relative_to(WORKSPACE_ROOT)}")
         print(f"     - Total Questions: {len(questions)}")
         print(f"     - Images Output: {self.exam_img_dir.relative_to(WORKSPACE_ROOT)}")
-        print(f"     - PDF View Output: {pdf_url}")
+        print(f"     - Official Source URL: {official_url}")
 
     def run(self):
         print(f"\n=======================================================")
         print(f" PhilNITS PDF Exam Automation Pipeline: {self.exam_id}")
         print(f"=======================================================\n")
 
-        pdf_url = self.copy_pdf_to_public()
+        official_url = self.get_official_source_url()
         answer_keys = self.extract_answer_keys()
         images_map = self.extract_images_from_pdf()
         questions = self.parse_pdf_questions(answer_keys, images_map)
-        self.build_and_save_json(questions, pdf_url)
+        self.build_and_save_json(questions, official_url)
 
 
 def main():

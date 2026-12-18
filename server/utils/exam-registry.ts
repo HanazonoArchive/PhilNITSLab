@@ -59,7 +59,10 @@ export function getAllExamsMetadataFromRegistry(): Partial<Exam>[] {
       totalQuestions: exam.totalQuestions,
       timeLimit: exam.timeLimit,
       topics: exam.topics,
-      pdfUrl: exam.pdfUrl
+      pdfUrl: exam.pdfUrl,
+      officialSourceUrl: exam.officialSourceUrl,
+      officialArchiveUrl: exam.officialArchiveUrl,
+      sourceAttribution: exam.sourceAttribution
     }
   })
 

@@ -55,3 +55,6 @@ supabase/.temp/
 # Agent customizations and workspace telemetry
 .agents/
 skills-lock.json
+
+# Do not commit third-party copyrighted exam PDFs
+public/pdfs/

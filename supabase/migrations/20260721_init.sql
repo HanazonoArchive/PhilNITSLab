@@ -34,20 +34,32 @@ create index if not exists idx_submissions_user_id on public.submissions(user_id
 create index if not exists idx_submissions_exam_id on public.submissions(exam_id);
 create index if not exists idx_submissions_completed_at on public.submissions(completed_at desc);
 
--- RLS Policies for Profiles (Authenticated Users Only)
-create policy "Allow authenticated users to read profiles" on public.profiles
-  for select using (auth.role() = 'authenticated');
+-- RLS Policies for Profiles (Owner Only)
+drop policy if exists "Allow authenticated users to read profiles" on public.profiles;
+drop policy if exists "Allow individual users to read their own profile" on public.profiles;
+create policy "Allow individual users to read their own profile" on public.profiles
+  for select using (auth.uid() = id);
 
+drop policy if exists "Allow individual users to update their own profile" on public.profiles;
 create policy "Allow individual users to update their own profile" on public.profiles
-  for update using (auth.uid() = id);
+  for update using (auth.uid() = id)
+  with check (auth.uid() = id);
 
 -- 4. RLS Policies for Submissions
+drop policy if exists "Allow individual users to read their own submissions" on public.submissions;
 create policy "Allow individual users to read their own submissions" on public.submissions
   for select using (auth.uid() = user_id);
 
+drop policy if exists "Allow individual users to create their own submissions" on public.submissions;
 create policy "Allow individual users to create their own submissions" on public.submissions
   for insert with check (auth.uid() = user_id);
 
+drop policy if exists "Allow individual users to update their own submissions" on public.submissions;
+create policy "Allow individual users to update their own submissions" on public.submissions
+  for update using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Allow individual users to delete their own submissions" on public.submissions;
 create policy "Allow individual users to delete their own submissions" on public.submissions
   for delete using (auth.uid() = user_id);
 
